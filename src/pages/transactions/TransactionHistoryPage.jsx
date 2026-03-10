@@ -23,7 +23,7 @@ export default function TransactionHistoryPage() {
       ) : transactions.length === 0 ? (
         <div className="text-center py-20 text-text-secondary">No transactions yet</div>
       ) : (
-        <div className="bg-white rounded-2xl border border-border divide-y divide-border">
+        <div className="bg-surface rounded-2xl border border-border divide-y divide-border">
           {transactions.map(t => {
             const isIncome = t.type === 'refund' || t.type === 'fund'
             return (

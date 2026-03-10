@@ -65,7 +65,7 @@ export default function VideoFeedPage() {
         {['trending', 'following', 'my'].map(t => (
           <button key={t} onClick={() => setTab(t)}
             className={`px-4 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer capitalize ${
-              tab === t ? 'bg-white text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
+              tab === t ? 'bg-surface text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
             }`}>{t}</button>
         ))}
       </div>
@@ -77,7 +77,7 @@ export default function VideoFeedPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {posts.map(post => (
-            <div key={post.id} className="bg-white rounded-xl border border-border overflow-hidden">
+            <div key={post.id} className="bg-surface rounded-xl border border-border overflow-hidden">
               <div className="relative aspect-[9/16] max-h-80 bg-black cursor-pointer" onClick={() => togglePlay(post.id)}>
                 {post.thumbnailUrl ? (
                   <img src={post.thumbnailUrl} alt="" className={`w-full h-full object-cover ${playingId === post.id ? 'hidden' : ''}`} />
@@ -87,7 +87,7 @@ export default function VideoFeedPage() {
                   loop playsInline />
                 {playingId !== post.id && (
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-12 h-12 bg-white/30 backdrop-blur rounded-full flex items-center justify-center">
+                    <div className="w-12 h-12 bg-surface/30 backdrop-blur rounded-full flex items-center justify-center">
                       <Play size={24} className="text-white ml-1" />
                     </div>
                   </div>

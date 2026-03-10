@@ -24,7 +24,7 @@ export default function ImageCarousel({ images = [], className = '', height = 'h
           </button>
           <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
             {images.map((_, i) => (
-              <div key={i} className={`w-2 h-2 rounded-full ${i === idx ? 'bg-white' : 'bg-white/50'}`} />
+              <div key={i} className={`w-2 h-2 rounded-full ${i === idx ? 'bg-surface' : 'bg-surface/50'}`} />
             ))}
           </div>
         </>

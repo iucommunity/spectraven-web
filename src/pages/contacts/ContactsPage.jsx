@@ -92,7 +92,7 @@ export default function ContactsPage() {
           {['contacts', 'received', 'sent'].map(t => (
             <button key={t} onClick={() => setTab(t)}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer capitalize ${
-                tab === t ? 'bg-white text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
+                tab === t ? 'bg-surface text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
               }`}>{t}</button>
           ))}
         </div>
@@ -113,7 +113,7 @@ export default function ContactsPage() {
               <div key={item.id}
                 onClick={() => selectMode && tab === 'contacts' ? toggleSelect(item) : null}
                 className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
-                  isSelected ? 'border-[#5669FF] bg-primary-light' : 'border-border bg-white'
+                  isSelected ? 'border-[#5669FF] bg-primary-light' : 'border-border bg-surface'
                 } ${selectMode ? 'cursor-pointer' : ''}`}>
                 <Avatar name={name} src={avatar} size="md" />
                 <div className="flex-1 min-w-0">

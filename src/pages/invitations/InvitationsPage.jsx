@@ -65,7 +65,7 @@ export default function InvitationsPage() {
         {['received', 'accepted'].map(t => (
           <button key={t} onClick={() => setTab(t)}
             className={`px-4 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer capitalize ${
-              tab === t ? 'bg-white text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
+              tab === t ? 'bg-surface text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
             }`}>{t}</button>
         ))}
       </div>
@@ -79,7 +79,7 @@ export default function InvitationsPage() {
           {items.map(inv => {
             const event = eventDetails[inv.eventId]
             return (
-              <div key={inv.id} className="bg-white rounded-xl border border-border p-4 flex items-center gap-4">
+              <div key={inv.id} className="bg-surface rounded-xl border border-border p-4 flex items-center gap-4">
                 <div className="w-16 h-16 rounded-lg bg-surface-tertiary overflow-hidden shrink-0">
                   {event?.imageUrls?.[0] ? (
                     <img src={event.imageUrls[0]} alt="" className="w-full h-full object-cover" />

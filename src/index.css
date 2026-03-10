@@ -4,23 +4,23 @@
   --color-primary: #5669FF;
   --color-primary-hover: #4558E0;
   --color-primary-active: #3648C0;
-  --color-primary-light: #EEF0FF;
+  --color-primary-light: rgba(86, 105, 255, 0.15);
   --color-secondary: #9F03FF;
   --color-accent: #E91E8C;
   --color-success: #22C55E;
   --color-warning: #F59E0B;
   --color-danger: #EF4444;
-  --color-surface: #ffffff;
-  --color-surface-secondary: #F8F9FC;
-  --color-surface-tertiary: #F1F3F9;
-  --color-border: #E8ECF4;
-  --color-border-dark: #CBD5E1;
-  --color-text-primary: #1A1D3B;
-  --color-text-secondary: #6E7191;
-  --color-text-muted: #A0A3BD;
-  --color-sidebar-bg: #FFFFFF;
+  --color-surface: #1A1A2E;
+  --color-surface-secondary: #0F0F1A;
+  --color-surface-tertiary: #252540;
+  --color-border: #2A2A45;
+  --color-border-dark: #3A3A5C;
+  --color-text-primary: #EAEAF0;
+  --color-text-secondary: #9E9EB8;
+  --color-text-muted: #6B6B8D;
+  --color-sidebar-bg: #12121F;
   --color-sidebar-active: #5669FF;
-  --color-sidebar-hover: #F3F4FF;
+  --color-sidebar-hover: rgba(86, 105, 255, 0.1);
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
@@ -36,8 +36,8 @@ body {
 /* Custom scrollbar */
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #D4D7E5; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #A0A3BD; }
+::-webkit-scrollbar-thumb { background: #3A3A5C; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #5A5A7C; }
 
 /* Line clamp */
 .line-clamp-1 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
@@ -64,5 +64,5 @@ body {
 }
 
 /* Progress bar */
-.progress-track { height: 6px; border-radius: 3px; background: #E8ECF4; }
+.progress-track { height: 6px; border-radius: 3px; background: #252540; }
 .progress-bar { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #5669FF, #E91E8C); transition: width 0.5s ease; }

@@ -86,7 +86,7 @@ export default function BrowseProfilePage() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <div className="bg-white rounded-2xl border border-border p-8 mb-6">
+      <div className="bg-surface rounded-2xl border border-border p-8 mb-6">
         <div className="flex flex-col items-center mb-6">
           <Avatar src={profile.avatarUrl} name={profile.fullName} size="2xl" />
           <h2 className="text-xl font-bold mt-4">{profile.fullName}</h2>

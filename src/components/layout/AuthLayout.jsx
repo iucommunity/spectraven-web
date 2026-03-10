@@ -24,7 +24,7 @@ export default function AuthLayout() {
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-[#5669FF] to-[#9F03FF] relative overflow-hidden">
         <div className="relative z-10 flex flex-col justify-center px-16 text-white">
           <div className="flex items-center gap-3 mb-8">
-            <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+            <div className="w-12 h-12 bg-surface/20 rounded-xl flex items-center justify-center">
               <Sparkles size={28} className="text-white" />
             </div>
             <span className="text-3xl font-bold">SpectraVen</span>
@@ -50,9 +50,9 @@ export default function AuthLayout() {
             </div>
           </div>
         </div>
-        <div className="absolute -bottom-20 -right-20 w-80 h-80 rounded-full bg-white/5" />
-        <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/5" />
-        <div className="absolute top-1/2 -left-10 w-60 h-60 rounded-full bg-white/5" />
+        <div className="absolute -bottom-20 -right-20 w-80 h-80 rounded-full bg-surface/5" />
+        <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-surface/5" />
+        <div className="absolute top-1/2 -left-10 w-60 h-60 rounded-full bg-surface/5" />
       </div>
 
       {/* Right side - form */}

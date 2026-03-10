@@ -95,7 +95,7 @@ function DiscoverEvents() {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Search events..."
-          className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-border bg-white text-[13px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+          className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-border bg-surface text-[13px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
         />
       </div>
 
@@ -108,7 +108,7 @@ function DiscoverEvents() {
             className={`px-4 py-2 rounded-full text-[13px] font-semibold cursor-pointer transition-all ${
               category === c
                 ? 'bg-[#5669FF] text-white shadow-md shadow-[#5669FF]/25'
-                : 'bg-white text-text-secondary border border-border hover:border-primary hover:text-primary'
+                : 'bg-surface text-text-secondary border border-border hover:border-primary hover:text-primary'
             }`}
           >
             {c}
@@ -176,7 +176,7 @@ function MyEvents({ navigate }) {
             onClick={() => setSubTab('upcoming')}
             className={`px-5 py-2 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${
               subTab === 'upcoming'
-                ? 'bg-white text-text-primary shadow-sm'
+                ? 'bg-surface text-text-primary shadow-sm'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -186,7 +186,7 @@ function MyEvents({ navigate }) {
             onClick={() => setSubTab('past')}
             className={`px-5 py-2 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${
               subTab === 'past'
-                ? 'bg-white text-text-primary shadow-sm'
+                ? 'bg-surface text-text-primary shadow-sm'
                 : 'text-text-secondary hover:text-text-primary'
             }`}
           >
@@ -201,7 +201,7 @@ function MyEvents({ navigate }) {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search my events..."
-              className="w-56 pl-9 pr-3 py-2 rounded-xl border border-border bg-white text-[13px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+              className="w-56 pl-9 pr-3 py-2 rounded-xl border border-border bg-surface text-[13px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
             />
           </div>
           <button

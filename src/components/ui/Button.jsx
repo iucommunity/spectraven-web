@@ -1,6 +1,6 @@
 const variants = {
   primary: 'bg-primary text-white hover:bg-primary-hover active:bg-primary-active',
-  secondary: 'bg-white text-text-primary border border-border hover:bg-surface-tertiary',
+  secondary: 'bg-surface text-text-primary border border-border hover:bg-surface-tertiary',
   ghost: 'text-text-secondary hover:bg-surface-tertiary',
   danger: 'bg-danger text-white hover:bg-red-600',
   success: 'bg-success text-white hover:bg-green-600',

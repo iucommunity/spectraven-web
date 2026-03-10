@@ -61,7 +61,7 @@ export default function Sidebar() {
   }
 
   return (
-    <div className="h-full w-full bg-white border-r border-border flex flex-col">
+    <div className="h-full w-full bg-sidebar-bg border-r border-border flex flex-col">
       {/* Logo */}
       <div className="px-6 pt-6 pb-5">
         <NavLink to="/events" className="flex items-center gap-2.5">
@@ -106,7 +106,7 @@ export default function Sidebar() {
       <div className="px-3 pb-4 pt-3 border-t border-border">
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-text-secondary hover:bg-red-50 hover:text-danger transition-all w-full cursor-pointer"
+          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-text-secondary hover:bg-danger/10 hover:text-danger transition-all w-full cursor-pointer"
         >
           <LogOut size={18} />
           Sign Out

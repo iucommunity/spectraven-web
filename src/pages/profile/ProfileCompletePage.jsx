@@ -57,12 +57,12 @@ export default function ProfileCompletePage() {
     }
   }
 
-  const inputCls = "w-full px-4 py-2.5 rounded-lg border border-border bg-white focus:outline-none focus:ring-2 focus:ring-[#5669FF]/20 focus:border-[#5669FF]"
+  const inputCls = "w-full px-4 py-2.5 rounded-lg border border-border bg-surface focus:outline-none focus:ring-2 focus:ring-[#5669FF]/20 focus:border-[#5669FF]"
   const labelCls = "block text-sm font-medium text-text-secondary mb-1.5"
 
   return (
     <div className="min-h-screen bg-surface-secondary flex items-center justify-center p-4">
-      <div className="w-full max-w-lg bg-white rounded-2xl shadow-sm border border-border p-8">
+      <div className="w-full max-w-lg bg-surface rounded-2xl shadow-sm border border-border p-8">
         <h2 className="text-2xl font-bold mb-1">Complete your profile</h2>
         <p className="text-text-secondary mb-8">Tell us a bit about yourself to get started</p>
 

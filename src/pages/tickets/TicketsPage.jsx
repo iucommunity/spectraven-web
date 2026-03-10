@@ -28,7 +28,7 @@ export default function TicketsPage() {
         <div className="space-y-3">
           {tickets.map(t => (
             <div key={t.id} onClick={() => setSelectedTicket(t)}
-              className="bg-white rounded-xl border border-border p-4 flex items-center gap-4 cursor-pointer hover:shadow-sm transition-shadow">
+              className="bg-surface rounded-xl border border-border p-4 flex items-center gap-4 cursor-pointer hover:shadow-sm transition-shadow">
               <div className="w-16 h-16 rounded-lg bg-surface-tertiary overflow-hidden shrink-0">
                 {t.event_image ? <img src={t.event_image} alt="" className="w-full h-full object-cover" /> : null}
               </div>

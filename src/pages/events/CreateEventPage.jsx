@@ -84,7 +84,7 @@ export default function CreateEventPage() {
     }
   }
 
-  const inputCls = "w-full px-4 py-2.5 rounded-lg border border-border bg-white focus:outline-none focus:ring-2 focus:ring-[#5669FF]/20 focus:border-[#5669FF]"
+  const inputCls = "w-full px-4 py-2.5 rounded-lg border border-border bg-surface focus:outline-none focus:ring-2 focus:ring-[#5669FF]/20 focus:border-[#5669FF]"
   const labelCls = "block text-sm font-medium text-text-secondary mb-1.5"
 
   const steps = ['Photos', 'Details', form.visibility === VISIBILITY.PUBLIC ? 'Tickets' : null].filter(Boolean)
@@ -107,7 +107,7 @@ export default function CreateEventPage() {
         ))}
       </div>
 
-      <div className="bg-white rounded-2xl border border-border p-8">
+      <div className="bg-surface rounded-2xl border border-border p-8">
         {/* Step 0: Photos */}
         {step === 0 && (
           <div>

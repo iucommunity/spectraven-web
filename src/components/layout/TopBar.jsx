@@ -60,7 +60,7 @@ export default function TopBar({ onMenuToggle }) {
   }, [userDetail?.id])
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-border">
+    <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur-sm border-b border-border">
       <div className="flex items-center justify-between h-[72px] px-6">
         {/* Left: breadcrumb + title */}
         <div className="flex items-center gap-4">

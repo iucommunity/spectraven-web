@@ -1,7 +1,7 @@
 export default function Card({ children, className = '', onClick, hover = false }) {
   return (
     <div
-      className={`bg-white rounded-xl border border-border shadow-sm ${hover ? 'hover:shadow-md hover:border-border-dark transition-all cursor-pointer' : ''} ${className}`}
+      className={`bg-surface rounded-xl border border-border shadow-sm ${hover ? 'hover:shadow-md hover:border-border-dark transition-all cursor-pointer' : ''} ${className}`}
       onClick={onClick}
     >
       {children}

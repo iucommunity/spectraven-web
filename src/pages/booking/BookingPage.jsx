@@ -40,7 +40,7 @@ export default function BookingPage() {
       ) : (
         <div className="space-y-4">
           {events.map(event => (
-            <div key={event.id} className="bg-white rounded-2xl border border-border p-5">
+            <div key={event.id} className="bg-surface rounded-2xl border border-border p-5">
               <div className="flex items-center gap-4 mb-4">
                 {event.imageUrls?.[0] ? (
                   <img src={event.imageUrls[0]} alt={event.name} className="w-16 h-16 rounded-xl object-cover" />

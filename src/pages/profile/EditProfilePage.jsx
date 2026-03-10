@@ -60,13 +60,13 @@ export default function EditProfilePage() {
     }
   }
 
-  const inputCls = "w-full px-4 py-2.5 rounded-lg border border-border bg-white focus:outline-none focus:ring-2 focus:ring-[#5669FF]/20 focus:border-[#5669FF]"
+  const inputCls = "w-full px-4 py-2.5 rounded-lg border border-border bg-surface focus:outline-none focus:ring-2 focus:ring-[#5669FF]/20 focus:border-[#5669FF]"
   const labelCls = "block text-sm font-medium text-text-secondary mb-1.5"
 
   return (
     <div className="max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">Edit Profile</h1>
-      <div className="bg-white rounded-2xl border border-border p-8">
+      <div className="bg-surface rounded-2xl border border-border p-8">
         <div className="flex flex-col items-center mb-8">
           <div className="relative">
             <Avatar src={avatarPreview || userDetail?.avatarUrl} name={userDetail?.fullName} size="2xl" />

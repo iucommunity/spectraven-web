@@ -56,7 +56,7 @@ export default function NotificationsPage() {
         <div className="space-y-2">
           {notifications.map(n => (
             <div key={n.id} className={`flex items-start gap-3 p-4 rounded-xl border transition-colors ${
-              n.read ? 'bg-white border-border' : 'bg-primary-light border-[#5669FF]/20'
+              n.read ? 'bg-surface border-border' : 'bg-primary-light border-[#5669FF]/20'
             }`}>
               {!n.read && <div className="w-2 h-2 rounded-full bg-[#5669FF] mt-2 shrink-0" />}
               <div className="flex-1">

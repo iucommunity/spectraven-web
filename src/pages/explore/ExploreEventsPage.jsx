@@ -56,14 +56,14 @@ export default function ExploreEventsPage() {
             className={`px-4 py-2 rounded-full text-[13px] font-semibold cursor-pointer transition-all ${
               category === 'All Category'
                 ? 'bg-[#5669FF] text-white shadow-md shadow-[#5669FF]/25'
-                : 'bg-white text-text-secondary border border-border hover:border-primary'
+                : 'bg-surface text-text-secondary border border-border hover:border-primary'
             }`}>All</button>
           {EVENT_CATEGORIES.map(c => (
             <button key={c} onClick={() => setCategory(c)}
               className={`px-4 py-2 rounded-full text-[13px] font-semibold cursor-pointer transition-all ${
                 category === c
                   ? 'bg-[#5669FF] text-white shadow-md shadow-[#5669FF]/25'
-                  : 'bg-white text-text-secondary border border-border hover:border-primary'
+                  : 'bg-surface text-text-secondary border border-border hover:border-primary'
               }`}>{c}</button>
           ))}
         </div>
@@ -73,9 +73,9 @@ export default function ExploreEventsPage() {
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
             <input value={search} onChange={e => setSearch(e.target.value)}
               placeholder="Search events..."
-              className="w-56 pl-9 pr-3 py-2 rounded-xl border border-border bg-white text-[13px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" />
+              className="w-56 pl-9 pr-3 py-2 rounded-xl border border-border bg-surface text-[13px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" />
           </div>
-          <div className="flex items-center rounded-xl border border-border bg-white overflow-hidden">
+          <div className="flex items-center rounded-xl border border-border bg-surface overflow-hidden">
             <button onClick={() => setViewMode('grid')}
               className={`w-9 h-9 flex items-center justify-center cursor-pointer ${viewMode === 'grid' ? 'bg-primary text-white' : 'text-text-muted hover:text-primary'}`}>
               <LayoutGrid size={16} />
