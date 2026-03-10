@@ -3,6 +3,7 @@ import { Outlet, Navigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import Sidebar from './Sidebar'
 import TopBar from './TopBar'
+import AnimatedBackground from '../ui/AnimatedBackground'
 
 export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -40,9 +41,14 @@ export default function AppLayout() {
       </aside>
 
       {/* Main content */}
-      <div className="lg:ml-[260px]">
+      <div className="lg:ml-[260px] relative min-h-screen">
+        {/* Animated background with circles and triangles */}
+        <div className="fixed inset-0 lg:left-[260px] overflow-hidden pointer-events-none" style={{ zIndex: 0 }}>
+          <AnimatedBackground />
+        </div>
+
         <TopBar onMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
-        <main className="p-6">
+        <main className="p-6 relative" style={{ zIndex: 1 }}>
           <Outlet />
         </main>
       </div>
