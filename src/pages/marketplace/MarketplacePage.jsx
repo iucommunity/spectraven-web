@@ -17,7 +17,7 @@ export default function MarketplacePage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {categories.map(c => (
           <div key={c.key} onClick={() => navigate(`/marketplace/${c.key}`)}
-            className="gradient-border bg-surface p-6 cursor-pointer group hover:shadow-lg hover:shadow-primary/5 transition-all">
+            className="gradient-border bg-surface/80 backdrop-blur-md p-6 cursor-pointer group hover:shadow-lg hover:shadow-primary/5 transition-all">
             <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform"
               style={{ backgroundColor: `${c.color}15` }}>
               <c.icon size={26} style={{ color: c.color }} />

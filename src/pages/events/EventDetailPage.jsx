@@ -122,7 +122,7 @@ export default function EventDetailPage() {
         )}
       </div>
 
-      <div className="bg-surface rounded-2xl border border-border p-6 mb-6">
+      <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-6 mb-6">
         {/* Title */}
         <div className="flex items-start justify-between mb-4">
           <h1 className="text-2xl font-bold">{event.name}</h1>
@@ -172,7 +172,7 @@ export default function EventDetailPage() {
 
       {/* Tasks */}
       {isOwner && (
-        <div className="bg-surface rounded-2xl border border-border p-6 mb-6">
+        <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-6 mb-6">
           <button onClick={() => setShowTasks(!showTasks)} className="flex items-center justify-between w-full cursor-pointer">
             <div className="flex items-center gap-2">
               <ClipboardList size={18} className="text-[#5669FF]" />
@@ -207,7 +207,7 @@ export default function EventDetailPage() {
 
       {/* Budget & Expenses */}
       {isOwner && (
-        <div className="bg-surface rounded-2xl border border-border p-6 mb-6">
+        <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-6 mb-6">
           <button onClick={() => setShowExpenses(!showExpenses)} className="flex items-center justify-between w-full cursor-pointer">
             <div className="flex items-center gap-2">
               <DollarSign size={18} className="text-[#5669FF]" />
@@ -255,7 +255,7 @@ export default function EventDetailPage() {
       )}
 
       {/* Guests (Private) or Ticket Sales (Public) */}
-      <div className="bg-surface rounded-2xl border border-border p-6 mb-6">
+      <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-6 mb-6">
         {event.isPublic ? (
           <div>
             <div className="flex items-center gap-2 mb-4">

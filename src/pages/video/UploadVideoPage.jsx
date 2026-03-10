@@ -56,7 +56,7 @@ export default function UploadVideoPage() {
     <div className="max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">Upload Video</h1>
 
-      <div className="bg-surface rounded-2xl border border-border p-8">
+      <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-8">
         {/* Video picker */}
         {!videoFile ? (
           <button onClick={() => fileRef.current?.click()}

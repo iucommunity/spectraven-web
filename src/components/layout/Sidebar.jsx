@@ -61,7 +61,7 @@ export default function Sidebar() {
   }
 
   return (
-    <div className="h-full w-full bg-sidebar-bg border-r border-border flex flex-col">
+    <div className="h-full w-full bg-sidebar-bg/85 backdrop-blur-xl border-r border-border flex flex-col">
       {/* Logo */}
       <div className="px-6 pt-6 pb-5">
         <NavLink to="/events" className="flex items-center gap-2.5">

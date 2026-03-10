@@ -77,7 +77,7 @@ export default function VideoFeedPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {posts.map(post => (
-            <div key={post.id} className="bg-surface rounded-xl border border-border overflow-hidden">
+            <div key={post.id} className="bg-surface/80 backdrop-blur-md rounded-xl border border-border overflow-hidden">
               <div className="relative aspect-[9/16] max-h-80 bg-black cursor-pointer" onClick={() => togglePlay(post.id)}>
                 {post.thumbnailUrl ? (
                   <img src={post.thumbnailUrl} alt="" className={`w-full h-full object-cover ${playingId === post.id ? 'hidden' : ''}`} />

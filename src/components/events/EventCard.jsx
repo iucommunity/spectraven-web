@@ -18,7 +18,7 @@ export default function EventCard({ event, onClick, browsable = false }) {
 
   return (
     <div onClick={handleClick}
-      className="bg-surface rounded-2xl border border-border overflow-hidden cursor-pointer group hover:shadow-lg hover:shadow-primary/10 transition-all duration-200">
+      className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border overflow-hidden cursor-pointer group hover:shadow-lg hover:shadow-primary/10 transition-all duration-200">
       {/* Image with date badge — matches Flutter EventUIItem */}
       <div className="relative h-[150px] overflow-hidden rounded-t-2xl">
         {img ? (

@@ -62,7 +62,7 @@ export default function BillingPage() {
       </div>
 
       {/* Web3 Wallet */}
-      <div className="bg-surface rounded-2xl border border-border p-6 mb-6">
+      <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-6 mb-6">
         <div className="flex items-center gap-2 mb-4">
           <Wallet size={20} className="text-[#5669FF]" />
           <h3 className="font-semibold">Web3 Wallet</h3>
@@ -83,7 +83,7 @@ export default function BillingPage() {
       </div>
 
       {/* Stripe Account */}
-      <div className="bg-surface rounded-2xl border border-border p-6 mb-6">
+      <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-6 mb-6">
         <div className="flex items-center gap-2 mb-4">
           <CreditCard size={20} className="text-[#5669FF]" />
           <h3 className="font-semibold">Stripe Account</h3>
@@ -108,7 +108,7 @@ export default function BillingPage() {
       </div>
 
       {/* Transaction History */}
-      <div className="bg-surface rounded-2xl border border-border p-6">
+      <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-6">
         <h3 className="font-semibold mb-4">Transaction History</h3>
         {transactions.length === 0 ? (
           <p className="text-sm text-text-secondary">No transactions yet</p>

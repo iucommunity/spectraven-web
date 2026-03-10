@@ -33,7 +33,7 @@ export default function VenueDetailPage() {
     <div className="max-w-3xl mx-auto">
       <ImageCarousel images={venue.imageUrls} height="h-72" className="mb-6" />
 
-      <div className="bg-surface rounded-2xl border border-border p-6 mb-6">
+      <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-6 mb-6">
         <div className="flex items-start justify-between mb-4">
           <h1 className="text-2xl font-bold">{venue.title}</h1>
           <div className="flex items-center gap-1">

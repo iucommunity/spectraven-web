@@ -107,7 +107,7 @@ export default function CreateEventPage() {
         ))}
       </div>
 
-      <div className="bg-surface rounded-2xl border border-border p-8">
+      <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-8">
         {/* Step 0: Photos */}
         {step === 0 && (
           <div>

@@ -61,7 +61,7 @@ export default function BrowseEventPage() {
     <div className="max-w-3xl mx-auto">
       <ImageCarousel images={event.imageUrls} height="h-72" className="mb-6" />
 
-      <div className="bg-surface rounded-2xl border border-border p-6 mb-6">
+      <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-6 mb-6">
         <h1 className="text-2xl font-bold mb-4">{event.name}</h1>
 
         <div className="flex items-center gap-2 mb-3">

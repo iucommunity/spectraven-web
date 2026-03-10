@@ -55,13 +55,13 @@ export class ContactModel {
   }
 }
 
+// Matches Flutter InvitationModel (guest_model.dart)
 export class GuestModel {
   constructor(data = {}, id = '') {
     this.id = id || ''
     this.firstName = data.first_name || ''
     this.lastName = data.last_name || ''
     this.attendingStatus = data.attending_status || 'Pending'
-    this.avatarUrl = data.avatar_url || ''
     this.createdAt = data.created_at?.seconds
       ? new Date(data.created_at.seconds * 1000)
       : new Date()
@@ -69,6 +69,14 @@ export class GuestModel {
 
   get fullName() {
     return `${this.firstName} ${this.lastName}`.trim()
+  }
+
+  toMap() {
+    return {
+      first_name: this.firstName,
+      last_name: this.lastName,
+      attending_status: this.attendingStatus,
+    }
   }
 
   static fromFirestore(doc) {
@@ -86,6 +94,15 @@ export class VideoPost {
     this.createdAt = data.created_at?.seconds
       ? new Date(data.created_at.seconds * 1000)
       : new Date()
+  }
+
+  toMap() {
+    return {
+      user_id: this.userId,
+      video_url: this.videoUrl,
+      thumbnail_url: this.thumbnailUrl,
+      description: this.description,
+    }
   }
 
   static fromFirestore(doc) {
@@ -119,7 +136,7 @@ export class CustomVenueModel {
 export class TransactionModel {
   constructor(data = {}, id = '') {
     this.id = id || ''
-    this.type = data.type || '' // purchase, refund, fund
+    this.type = data.type || ''
     this.eventName = data.event_name || ''
     this.quantity = data.quantity || 0
     this.price = data.price || 0
@@ -134,5 +151,115 @@ export class TransactionModel {
 
   static fromFirestore(doc) {
     return new TransactionModel(doc.data(), doc.id)
+  }
+}
+
+// Matches Flutter TalentModel (talent_model.dart)
+export class TalentModel {
+  constructor(data = {}, id = '') {
+    this.id = id || ''
+    this.type = data.type || '' // DJ, Live Band, Comedian, Magician, Dancer, MC/Host
+    this.name = data.name || ''
+    this.profileImageUrl = data.profile_image_url || []
+    this.description = data.description || ''
+    this.specialties = data.specialties || []
+    this.eventTypes = data.event_types || []
+    this.hourlyRate = data.hourly_rate != null ? Number(data.hourly_rate) : 0
+    this.eventlyRate = data.evently_rate != null ? Number(data.evently_rate) : 0
+    this.averageRating = data.average_rating != null ? Number(data.average_rating) : 0
+    this.reviewAmount = data.review_amount || 0
+    this.phoneNumber = data.phone_number || ''
+    this.email = data.email || ''
+    this.address = data.address || ''
+    this.address1 = data.address1 || ''
+    this.city = data.city || ''
+    this.state = data.state || ''
+    this.zipCode = data.zip_code || ''
+    this.equipments = data.equipment || []
+    this.hasLightingSetup = data.has_lighting_setup || false
+    this.yearsOfExperience = data.years_of_experience || 0
+    this.socialMediaLinks = data.social_media_links || []
+    this.availableDates = data.available_dates || []
+    // Type-specific fields
+    this.groupSize = data.group_size || null
+    this.comedyStyle = data.comedy_style || null
+    this.danceStyle = data.dance_style || null
+    this.hostingStyle = data.hosting_style || null
+  }
+
+  toMap() {
+    return {
+      type: this.type,
+      name: this.name,
+      profile_image_url: this.profileImageUrl,
+      description: this.description,
+      specialties: this.specialties,
+      event_types: this.eventTypes,
+      hourly_rate: this.hourlyRate,
+      evently_rate: this.eventlyRate,
+      average_rating: this.averageRating,
+      review_amount: this.reviewAmount,
+      phone_number: this.phoneNumber,
+      email: this.email,
+      address: this.address,
+      address1: this.address1,
+      city: this.city,
+      state: this.state,
+      zip_code: this.zipCode,
+      equipment: this.equipments,
+      has_lighting_setup: this.hasLightingSetup,
+      years_of_experience: this.yearsOfExperience,
+      social_media_links: this.socialMediaLinks,
+      available_dates: this.availableDates,
+      group_size: this.groupSize,
+      comedy_style: this.comedyStyle,
+      dance_style: this.danceStyle,
+      hosting_style: this.hostingStyle,
+    }
+  }
+
+  static fromFirestore(doc) {
+    return new TalentModel(doc.data(), doc.id)
+  }
+}
+
+// Matches Flutter CommentModel (comment_model.dart)
+export class CommentUser {
+  constructor(data = {}) {
+    this.id = data.id || ''
+    this.firstName = data.first_name || ''
+    this.lastName = data.last_name || ''
+    this.avatarUrl = data.avatar_url || ''
+  }
+
+  get fullName() {
+    return `${this.firstName} ${this.lastName}`.trim()
+  }
+
+  toMap() {
+    return {
+      id: this.id,
+      first_name: this.firstName,
+      last_name: this.lastName,
+      avatar_url: this.avatarUrl,
+    }
+  }
+
+  static fromMap(data) {
+    return new CommentUser(data)
+  }
+}
+
+export class CommentModel {
+  constructor(data = {}) {
+    this.comment = data.comment || ''
+    this.user = data.user ? CommentUser.fromMap(data.user) : new CommentUser()
+    this.createdAt = data.created_at?.seconds
+      ? new Date(data.created_at.seconds * 1000)
+      : new Date()
+  }
+
+  static fromMap(data) {
+    return new CommentModel(data)
   }
 }

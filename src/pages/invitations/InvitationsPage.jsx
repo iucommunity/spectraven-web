@@ -79,7 +79,7 @@ export default function InvitationsPage() {
           {items.map(inv => {
             const event = eventDetails[inv.eventId]
             return (
-              <div key={inv.id} className="bg-surface rounded-xl border border-border p-4 flex items-center gap-4">
+              <div key={inv.id} className="bg-surface/80 backdrop-blur-md rounded-xl border border-border p-4 flex items-center gap-4">
                 <div className="w-16 h-16 rounded-lg bg-surface-tertiary overflow-hidden shrink-0">
                   {event?.imageUrls?.[0] ? (
                     <img src={event.imageUrls[0]} alt="" className="w-full h-full object-cover" />

@@ -66,7 +66,7 @@ export default function EditProfilePage() {
   return (
     <div className="max-w-2xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">Edit Profile</h1>
-      <div className="bg-surface rounded-2xl border border-border p-8">
+      <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-8">
         <div className="flex flex-col items-center mb-8">
           <div className="relative">
             <Avatar src={avatarPreview || userDetail?.avatarUrl} name={userDetail?.fullName} size="2xl" />

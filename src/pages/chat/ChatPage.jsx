@@ -74,7 +74,7 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-8rem)] bg-surface rounded-2xl border border-border overflow-hidden">
+    <div className="flex h-[calc(100vh-8rem)] bg-surface/80 backdrop-blur-md rounded-2xl border border-border overflow-hidden">
       {/* Sidebar - room list */}
       <div className={`w-80 border-r border-border flex flex-col shrink-0 ${selectedRoom && 'hidden md:flex'}`}>
         <div className="p-4 border-b border-border flex items-center justify-between">

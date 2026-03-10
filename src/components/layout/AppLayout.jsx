@@ -3,6 +3,7 @@ import { Outlet, Navigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import Sidebar from './Sidebar'
 import TopBar from './TopBar'
+import AnimatedBackground from '../ui/AnimatedBackground'
 
 export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -22,6 +23,9 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen bg-surface-secondary">
+      {/* Animated background — behind everything */}
+      <AnimatedBackground />
+
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
@@ -40,7 +44,7 @@ export default function AppLayout() {
       </aside>
 
       {/* Main content */}
-      <div className="lg:ml-[260px]">
+      <div className="lg:ml-[260px] relative z-10">
         <TopBar onMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
         <main className="p-6">
           <Outlet />

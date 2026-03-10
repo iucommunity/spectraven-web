@@ -46,7 +46,7 @@ export default function MyProfilePage() {
         </button>
       </div>
 
-      <div className="bg-surface rounded-2xl border border-border p-8">
+      <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-8">
         <div className="flex flex-col items-center mb-8">
           <Avatar src={userDetail.avatarUrl} name={userDetail.fullName} size="2xl" />
           <h2 className="text-xl font-bold mt-4">{userDetail.fullName}</h2>
