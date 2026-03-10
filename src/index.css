@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #5669FF;
+  --color-primary-hover: #4558E0;
+  --color-primary-active: #3648C0;
+  --color-primary-light: #EEF0FF;
+  --color-secondary: #9F03FF;
+  --color-accent: #E91E8C;
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #F8F9FC;
+  --color-surface-tertiary: #F1F3F9;
+  --color-border: #E8ECF4;
+  --color-border-dark: #CBD5E1;
+  --color-text-primary: #1A1D3B;
+  --color-text-secondary: #6E7191;
+  --color-text-muted: #A0A3BD;
+  --color-sidebar-bg: #FFFFFF;
+  --color-sidebar-active: #5669FF;
+  --color-sidebar-hover: #F3F4FF;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-secondary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D4D7E5; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #A0A3BD; }
+
+/* Line clamp */
+.line-clamp-1 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+.line-clamp-2 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.line-clamp-3 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+
+/* Ventixe gradient border */
+.gradient-border {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  padding: 1.5px;
+  background: linear-gradient(135deg, #5669FF, #9F03FF);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Progress bar */
+.progress-track { height: 6px; border-radius: 3px; background: #E8ECF4; }
+.progress-bar { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #5669FF, #E91E8C); transition: width 0.5s ease; }

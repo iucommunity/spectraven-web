@@ -1,0 +1,310 @@
+import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { eventService, algoliaService } from '../../lib/services'
+import { EVENT_CATEGORIES } from '../../lib/constants'
+import EventCard from '../../components/events/EventCard'
+import { Search, Plus, ChevronLeft, ChevronRight, Loader2, ChevronRight as Arrow } from 'lucide-react'
+
+const PAGE_SIZE = 8
+
+export default function MyEventsPage() {
+  const navigate = useNavigate()
+  const [mainTab, setMainTab] = useState('discover') // 'discover' | 'myevents'
+
+  return (
+    <div>
+      {/* Top-level tabs */}
+      <div className="flex items-center gap-1 mb-6 bg-surface-tertiary rounded-xl p-1 w-fit">
+        <button
+          onClick={() => setMainTab('discover')}
+          className={`px-5 py-2.5 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${
+            mainTab === 'discover'
+              ? 'bg-[#5669FF] text-white shadow-md shadow-[#5669FF]/25'
+              : 'text-text-secondary hover:text-text-primary'
+          }`}
+        >
+          Discover Events
+        </button>
+        <button
+          onClick={() => setMainTab('myevents')}
+          className={`px-5 py-2.5 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${
+            mainTab === 'myevents'
+              ? 'bg-[#5669FF] text-white shadow-md shadow-[#5669FF]/25'
+              : 'text-text-secondary hover:text-text-primary'
+          }`}
+        >
+          My Events
+        </button>
+      </div>
+
+      {mainTab === 'discover' ? <DiscoverEvents /> : <MyEvents navigate={navigate} />}
+    </div>
+  )
+}
+
+/* ─── Discover Events Tab ─── */
+function DiscoverEvents() {
+  const [events, setEvents] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('All')
+  const [lastDoc, setLastDoc] = useState(null)
+  const [page, setPage] = useState(1)
+
+  const loadEvents = async (reset = false) => {
+    setLoading(true)
+    try {
+      if (search.trim()) {
+        const filters = category !== 'All' ? `category:${category}` : undefined
+        const result = await algoliaService.searchEvents(search, { filters })
+        const hits = result.hits.map(h => ({
+          id: h.objectID, ...h,
+          start: h.start ? new Date(h.start * 1000) : null,
+        }))
+        setEvents(hits)
+      } else {
+        const cat = category !== 'All' ? category : null
+        const result = await eventService.getPublicEvents({
+          lastDoc: reset ? null : lastDoc,
+          pageSize: 50,
+          category: cat,
+        })
+        setEvents(prev => reset ? result.events : [...prev, ...result.events])
+        setLastDoc(result.lastDoc)
+      }
+    } catch { /* ignore */ }
+    finally { setLoading(false) }
+  }
+
+  useEffect(() => {
+    setEvents([])
+    setLastDoc(null)
+    setPage(1)
+    loadEvents(true)
+  }, [search, category])
+
+  const totalPages = Math.max(1, Math.ceil(events.length / PAGE_SIZE))
+  const paged = events.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+
+  return (
+    <>
+      {/* Search bar */}
+      <div className="relative mb-5 max-w-md">
+        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+        <input
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder="Search events..."
+          className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-border bg-white text-[13px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+        />
+      </div>
+
+      {/* Category filter pills */}
+      <div className="flex items-center gap-2 flex-wrap mb-6">
+        {['All', ...EVENT_CATEGORIES].map(c => (
+          <button
+            key={c}
+            onClick={() => setCategory(c)}
+            className={`px-4 py-2 rounded-full text-[13px] font-semibold cursor-pointer transition-all ${
+              category === c
+                ? 'bg-[#5669FF] text-white shadow-md shadow-[#5669FF]/25'
+                : 'bg-white text-text-secondary border border-border hover:border-primary hover:text-primary'
+            }`}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+
+      {/* Events grid */}
+      {loading ? (
+        <div className="flex justify-center py-20">
+          <Loader2 className="animate-spin text-[#5669FF]" size={32} />
+        </div>
+      ) : paged.length === 0 ? (
+        <div className="text-center py-20 text-text-secondary">No events found</div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {paged.map(e => (
+            <EventCard key={e.id} event={e} browsable />
+          ))}
+        </div>
+      )}
+
+      {/* Pagination */}
+      {events.length > PAGE_SIZE && (
+        <Pagination page={page} setPage={setPage} totalPages={totalPages} total={events.length} />
+      )}
+    </>
+  )
+}
+
+/* ─── My Events Tab ─── */
+function MyEvents({ navigate }) {
+  const [subTab, setSubTab] = useState('upcoming') // 'upcoming' | 'past'
+  const [events, setEvents] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+
+  useEffect(() => {
+    setLoading(true)
+    const status = subTab === 'upcoming' ? 'editable' : 'finished'
+    const unsub = eventService.onMyEventsSnapshot(status, (evts) => {
+      setEvents(evts)
+      setLoading(false)
+    })
+    return unsub
+  }, [subTab])
+
+  useEffect(() => { setPage(1) }, [subTab, search])
+
+  const filtered = events.filter(e => {
+    if (search && !e.name?.toLowerCase().includes(search.toLowerCase())) return false
+    return true
+  })
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+
+  return (
+    <>
+      {/* Sub-tabs + actions */}
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div className="flex items-center gap-1 bg-surface-tertiary rounded-xl p-1">
+          <button
+            onClick={() => setSubTab('upcoming')}
+            className={`px-5 py-2 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${
+              subTab === 'upcoming'
+                ? 'bg-white text-text-primary shadow-sm'
+                : 'text-text-secondary hover:text-text-primary'
+            }`}
+          >
+            UPCOMING
+          </button>
+          <button
+            onClick={() => setSubTab('past')}
+            className={`px-5 py-2 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${
+              subTab === 'past'
+                ? 'bg-white text-text-primary shadow-sm'
+                : 'text-text-secondary hover:text-text-primary'
+            }`}
+          >
+            PAST EVENTS
+          </button>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+            <input
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Search my events..."
+              className="w-56 pl-9 pr-3 py-2 rounded-xl border border-border bg-white text-[13px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
+            />
+          </div>
+          <button
+            onClick={() => navigate('/events/create')}
+            className="flex items-center gap-2 px-4 py-2.5 bg-[#5669FF] text-white rounded-xl text-[13px] font-semibold hover:bg-primary-hover cursor-pointer shadow-md shadow-[#5669FF]/25"
+          >
+            <Plus size={16} />
+            Create Event
+          </button>
+        </div>
+      </div>
+
+      {/* Events grid */}
+      {loading ? (
+        <div className="flex justify-center py-20">
+          <Loader2 className="animate-spin text-[#5669FF]" size={32} />
+        </div>
+      ) : paged.length === 0 ? (
+        <div className="text-center py-20">
+          <p className="text-text-secondary mb-4">
+            No {subTab === 'upcoming' ? 'upcoming' : 'past'} events
+          </p>
+          {subTab === 'upcoming' && (
+            <button
+              onClick={() => navigate('/events/create')}
+              className="px-6 py-2.5 bg-[#5669FF] text-white rounded-xl font-medium hover:bg-primary-hover cursor-pointer"
+            >
+              Create Your First Event
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {paged.map(e => (
+            <EventCard key={e.id} event={e} />
+          ))}
+        </div>
+      )}
+
+      {/* Pagination */}
+      {filtered.length > PAGE_SIZE && (
+        <Pagination page={page} setPage={setPage} totalPages={totalPages} total={filtered.length} />
+      )}
+    </>
+  )
+}
+
+/* ─── Shared Pagination ─── */
+function Pagination({ page, setPage, totalPages, total }) {
+  return (
+    <div className="flex items-center justify-between mt-8">
+      <p className="text-[13px] text-text-muted">
+        Showing <span className="font-semibold text-text-primary">{Math.min(PAGE_SIZE, total - (page - 1) * PAGE_SIZE)}</span> out of <span className="font-semibold text-text-primary">{total}</span>
+      </p>
+      <div className="flex items-center gap-1.5">
+        <button
+          onClick={() => setPage(p => Math.max(1, p - 1))}
+          disabled={page === 1}
+          className="w-9 h-9 rounded-xl border border-border flex items-center justify-center hover:border-primary cursor-pointer disabled:opacity-40"
+        >
+          <ChevronLeft size={16} />
+        </button>
+        {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+          let num
+          if (totalPages <= 5) num = i + 1
+          else if (page <= 3) num = i + 1
+          else if (page >= totalPages - 2) num = totalPages - 4 + i
+          else num = page - 2 + i
+          return (
+            <button
+              key={num}
+              onClick={() => setPage(num)}
+              className={`w-9 h-9 rounded-xl text-[13px] font-semibold flex items-center justify-center cursor-pointer transition-all ${
+                page === num
+                  ? 'bg-[#5669FF] text-white shadow-md shadow-[#5669FF]/25'
+                  : 'border border-border hover:border-primary text-text-secondary'
+              }`}
+            >
+              {num}
+            </button>
+          )
+        })}
+        {totalPages > 5 && page < totalPages - 2 && (
+          <span className="text-text-muted text-sm px-1">...</span>
+        )}
+        {totalPages > 5 && (
+          <button
+            onClick={() => setPage(totalPages)}
+            className={`w-9 h-9 rounded-xl text-[13px] font-semibold flex items-center justify-center cursor-pointer ${
+              page === totalPages ? 'bg-[#5669FF] text-white' : 'border border-border hover:border-primary text-text-secondary'
+            }`}
+          >
+            {totalPages}
+          </button>
+        )}
+        <button
+          onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+          disabled={page === totalPages}
+          className="w-9 h-9 rounded-xl bg-[#5669FF] text-white flex items-center justify-center hover:bg-primary-hover cursor-pointer disabled:opacity-40"
+        >
+          <ChevronRight size={16} />
+        </button>
+      </div>
+    </div>
+  )
+}

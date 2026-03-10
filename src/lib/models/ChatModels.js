@@ -1,0 +1,84 @@
+import { MESSAGE_TYPES } from '../constants'
+
+export class ChatRoom {
+  constructor(data = {}, id = '') {
+    this.id = id || data.id || ''
+    this.users = data.users || []
+    this.usersInfo = (data.users_info || []).map(u => new ChatUserInfo(u))
+    this.lastMessage = data.last_message ? new LastMessage(data.last_message) : null
+  }
+
+  getOtherUser(myId) {
+    return this.usersInfo.find(u => u.id !== myId)
+  }
+
+  getMyInfo(myId) {
+    return this.usersInfo.find(u => u.id === myId)
+  }
+
+  static fromFirestore(doc) {
+    return new ChatRoom(doc.data(), doc.id)
+  }
+}
+
+export class ChatUserInfo {
+  constructor(data = {}) {
+    this.id = data.id || ''
+    this.firstName = data.first_name || ''
+    this.lastName = data.last_name || ''
+    this.avatarUrl = data.avatar_url || ''
+    this.unreadCount = data.unread_count || 0
+  }
+
+  get fullName() {
+    return `${this.firstName} ${this.lastName}`.trim()
+  }
+}
+
+export class LastMessage {
+  constructor(data = {}) {
+    this.message = data.message || ''
+    this.createdAt = data.created_at ? new Date(data.created_at.seconds * 1000) : new Date()
+    this.sentBy = data.sentBy || data.sent_by || ''
+    this.messageType = data.message_type || MESSAGE_TYPES.TEXT
+  }
+}
+
+export class Message {
+  constructor(data = {}, id = '') {
+    this.id = id || data.id || ''
+    this.message = data.message || ''
+    this.sentBy = data.sentBy || ''
+    this.messageType = data.messageType || MESSAGE_TYPES.TEXT
+    this.reaction = data.reaction ? new Reaction(data.reaction) : null
+
+    const ts = data.createdAt
+    if (ts?.seconds) {
+      this.createdAt = new Date(ts.seconds * 1000)
+    } else if (ts instanceof Date) {
+      this.createdAt = ts
+    } else {
+      this.createdAt = new Date()
+    }
+  }
+
+  toJson() {
+    return {
+      message: this.message,
+      sentBy: this.sentBy,
+      messageType: this.messageType,
+      createdAt: this.createdAt,
+    }
+  }
+
+  static fromFirestore(doc) {
+    return new Message(doc.data(), doc.id)
+  }
+}
+
+export class Reaction {
+  constructor(data = {}) {
+    this.emoji = data.emoji || ''
+    this.userIds = data.userIds || []
+  }
+}
