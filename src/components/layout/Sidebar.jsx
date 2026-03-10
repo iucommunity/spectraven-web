@@ -27,16 +27,26 @@ export default function Sidebar() {
   const [unreadNotif, setUnreadNotif] = useState(0)
 
   useEffect(() => {
-    const uid = authService.me?.uid
-    if (!uid) return
-    const unsub = onSnapshot(doc(db, 'realtime_data', uid), (snap) => {
-      if (snap.exists()) {
-        const data = snap.data()
-        setUnreadChat(data.unread_count || 0)
-        setUnreadNotif(data.notification_count || 0)
-      }
-    })
-    return unsub
+    try {
+      const uid = authService.me?.uid
+      if (!uid) return
+      const unsub = onSnapshot(
+        doc(db, 'realtime_data', uid),
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data()
+            setUnreadChat(data.unread_count || 0)
+            setUnreadNotif(data.notification_count || 0)
+          }
+        },
+        (err) => {
+          console.warn('Sidebar realtime listener error:', err)
+        }
+      )
+      return unsub
+    } catch (e) {
+      console.warn('Sidebar useEffect error:', e)
+    }
   }, [])
 
   const handleLogout = async () => {
