@@ -30,10 +30,14 @@ export default function AppLayout() {
         />
       )}
 
-      {/* Sidebar */}
-      <div className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 transition-transform duration-200 z-40`}>
+      {/* Sidebar - always visible on lg+, toggled on mobile */}
+      <aside
+        className={`fixed inset-y-0 left-0 w-[260px] z-40 transition-transform duration-200 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        } lg:translate-x-0`}
+      >
         <Sidebar />
-      </div>
+      </aside>
 
       {/* Main content */}
       <div className="lg:ml-[260px]">
