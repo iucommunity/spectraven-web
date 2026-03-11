@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import {
-  doc, collection, query, where, orderBy, limit,
+  collection, query, where, orderBy, limit,
   getCountFromServer, getAggregateFromServer, getDocs,
   average, sum,
 } from 'firebase/firestore'
@@ -51,11 +51,12 @@ export default function MyProfilePage() {
             query(eventsRef, where('user_id', '==', userDetail.id)),
             { avgRating: average('rating') }
           ),
-          // Events this month: count where start >= monthStart and end < nextMonthStart
+          // Events this month: count where start >= monthStart AND end < nextMonthStart
           getCountFromServer(
             query(eventsRef,
               where('user_id', '==', userDetail.id),
               where('start', '>=', monthStart),
+              where('start', '<', nextMonthStart),
             )
           ),
         ])
@@ -66,11 +67,10 @@ export default function MyProfilePage() {
           eventsThisMonth: monthSnap.data().count || 0,
         })
 
-        // ── Recent Events (top 5 public, ordered by start desc) ──
+        // ── Recent Events (top 5, ordered by start desc — all user events, not just public) ──
         const recentQ = query(
           eventsRef,
           where('user_id', '==', userDetail.id),
-          where('visibility', '==', 'public'),
           orderBy('start', 'desc'),
           limit(5),
         )
@@ -141,85 +141,104 @@ export default function MyProfilePage() {
         </div>
       </div>
 
-      {/* Two-column layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* ── Left Column: User Info + Statistics ── */}
-        <div className="space-y-6">
-          {/* User Info Card */}
-          <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-8">
-            <div className="flex flex-col items-center mb-6">
-              <Avatar src={userDetail.avatarUrl} name={userDetail.fullName} size="2xl" />
-              <h2 className="text-xl font-bold mt-4">{userDetail.fullName}</h2>
-              {userDetail.isVendor && (
-                <div className="flex items-center gap-1.5 mt-2 px-3 py-1 bg-[#5669FF]/10 border border-[#5669FF]/30 rounded-full">
-                  <BadgeCheck size={14} className="text-[#5669FF]" />
-                  <span className="text-[12px] font-semibold text-[#5669FF]">Verified Vendor</span>
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-3">
-              <InfoRow icon={<Mail size={18} />} label="Email" value={userDetail.email} />
-              <InfoRow icon={<Phone size={18} />} label="Phone" value={userDetail.phoneNumber} />
-              <InfoRow icon={<MapPin size={18} />} label="Address" value={userDetail.fullAddress || `${userDetail.city}, ${userDetail.state}`} />
-            </div>
-          </div>
-
-          {/* Statistics Card */}
-          <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-6">
-            <h3 className="text-lg font-semibold text-text-primary mb-4">Event Statistics</h3>
-            <div className="space-y-3">
-              <StatRow icon={<Users size={16} />} label="Total Attendees" value={loading ? '...' : stats.attendees.toLocaleString()} />
-              <StatRow icon={<Star size={16} />} label="Average Rating" value={loading ? '...' : stats.avgRating.toFixed(1)} />
-              <StatRow icon={<CalendarDays size={16} />} label="Events This Month" value={loading ? '...' : stats.eventsThisMonth} />
-            </div>
-          </div>
-        </div>
-
-        {/* ── Right Column: Recent Events + Vendor Services ── */}
-        <div className="space-y-6">
-          {/* Recent Events */}
-          <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-6">
-            <h3 className="text-lg font-semibold text-text-primary mb-4">Recent Events</h3>
-            {loading ? (
-              <div className="flex justify-center py-8">
-                <Loader2 className="animate-spin text-[#5669FF]" size={24} />
-              </div>
-            ) : recentEvents.length === 0 ? (
-              <p className="text-sm text-text-secondary py-4">No public events yet</p>
-            ) : (
-              <div className="space-y-3">
-                {recentEvents.map(event => (
-                  <EventListItem key={event.id} event={event} onClick={() => navigate(`/events/${event.id}`)} />
-                ))}
+      {/* ── Combined User Info + Statistics Card ── */}
+      <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-8 mb-6">
+        <div className="flex gap-8">
+          {/* Left: Avatar + Name + Vendor Badge */}
+          <div className="flex flex-col items-center shrink-0">
+            <Avatar src={userDetail.avatarUrl} name={userDetail.fullName} size="3xl" />
+            <h2 className="text-xl font-bold mt-4 text-center">{userDetail.fullName}</h2>
+            {userDetail.isVendor && (
+              <div className="flex items-center gap-1.5 mt-2 px-3 py-1 bg-[#5669FF]/10 border border-[#5669FF]/30 rounded-full">
+                <BadgeCheck size={14} className="text-[#5669FF]" />
+                <span className="text-[12px] font-semibold text-[#5669FF]">Verified Vendor</span>
               </div>
             )}
           </div>
 
-          {/* Vendor Services (only if vendor) */}
-          {userDetail.isVendor && (
-            <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-6">
-              <h3 className="text-lg font-semibold text-text-primary mb-4">My Services</h3>
-              {loading ? (
-                <div className="flex justify-center py-8">
-                  <Loader2 className="animate-spin text-[#5669FF]" size={24} />
-                </div>
-              ) : vendorServices.length === 0 ? (
-                <p className="text-sm text-text-secondary py-4">No services listed yet</p>
-              ) : (
-                <div className="space-y-3">
-                  {vendorServices.map((listing, i) => (
-                    <ListingCard
-                      key={listing.listing_id || i}
-                      listing={listing}
-                      onClick={() => navigate(`/marketplace/${listing.collection}/${listing.listing_id}`)}
-                    />
-                  ))}
-                </div>
-              )}
+          {/* Right: Personal Info (top) + Stats (bottom) */}
+          <div className="flex-1 flex flex-col gap-6 min-w-0">
+            {/* Personal Info */}
+            <div>
+              <h3 className="text-sm font-semibold text-text-muted uppercase tracking-wide mb-3">Personal Info</h3>
+              <div className="space-y-3">
+                <InfoRow icon={<Mail size={18} />} label="Email" value={userDetail.email} />
+                <InfoRow icon={<Phone size={18} />} label="Phone" value={userDetail.phoneNumber} />
+                <InfoRow icon={<MapPin size={18} />} label="Address" value={userDetail.fullAddress || `${userDetail.city}, ${userDetail.state}`} />
+              </div>
+            </div>
+
+            {/* Event Statistics */}
+            <div>
+              <h3 className="text-sm font-semibold text-text-muted uppercase tracking-wide mb-3">Event Statistics</h3>
+              <div className="grid grid-cols-3 gap-3">
+                <StatCard
+                  icon={<Users size={18} />}
+                  label="Total Attendees"
+                  value={loading ? '...' : stats.attendees.toLocaleString()}
+                  color="#5669FF"
+                />
+                <StatCard
+                  icon={<Star size={18} />}
+                  label="Average Rating"
+                  value={loading ? '...' : stats.avgRating.toFixed(1)}
+                  color="#FFBB33"
+                />
+                <StatCard
+                  icon={<CalendarDays size={18} />}
+                  label="Events This Month"
+                  value={loading ? '...' : stats.eventsThisMonth}
+                  color="#26EF76"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Bottom Row: Recent Events + Vendor Services ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Recent Events */}
+        <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-6">
+          <h3 className="text-lg font-semibold text-text-primary mb-4">Recent Events</h3>
+          {loading ? (
+            <div className="flex justify-center py-8">
+              <Loader2 className="animate-spin text-[#5669FF]" size={24} />
+            </div>
+          ) : recentEvents.length === 0 ? (
+            <p className="text-sm text-text-secondary py-4">No events yet</p>
+          ) : (
+            <div className="space-y-3">
+              {recentEvents.map(event => (
+                <EventListItem key={event.id} event={event} onClick={() => navigate(`/events/${event.id}`)} />
+              ))}
             </div>
           )}
         </div>
+
+        {/* Vendor Services (only if vendor) */}
+        {userDetail.isVendor && (
+          <div className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-6">
+            <h3 className="text-lg font-semibold text-text-primary mb-4">My Services</h3>
+            {loading ? (
+              <div className="flex justify-center py-8">
+                <Loader2 className="animate-spin text-[#5669FF]" size={24} />
+              </div>
+            ) : vendorServices.length === 0 ? (
+              <p className="text-sm text-text-secondary py-4">No services listed yet</p>
+            ) : (
+              <div className="space-y-3">
+                {vendorServices.map((listing, i) => (
+                  <ListingCard
+                    key={listing.listing_id || i}
+                    listing={listing}
+                    onClick={() => navigate(`/marketplace/${listing.collection}/${listing.listing_id}`)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -239,14 +258,12 @@ function InfoRow({ icon, label, value }) {
   )
 }
 
-function StatRow({ icon, label, value }) {
+function StatCard({ icon, label, value, color }) {
   return (
-    <div className="flex items-center justify-between px-4 py-3 rounded-lg border border-border bg-surface/60">
-      <div className="flex items-center gap-2.5">
-        <span className="text-text-secondary">{icon}</span>
-        <span className="text-sm text-text-secondary">{label}</span>
-      </div>
-      <span className="text-sm font-semibold text-text-primary">{value}</span>
+    <div className="rounded-xl border border-white/[0.12] bg-white/[0.04] p-4 text-center">
+      <div className="flex justify-center mb-2" style={{ color }}>{icon}</div>
+      <p className="text-2xl font-bold text-text-primary">{value}</p>
+      <p className="text-[11px] text-text-muted mt-1">{label}</p>
     </div>
   )
 }

@@ -4,6 +4,7 @@ const sizes = {
   lg: 'w-12 h-12 text-base',
   xl: 'w-16 h-16 text-lg',
   '2xl': 'w-24 h-24 text-2xl',
+  '3xl': 'w-[200px] h-[200px] text-5xl',
 }
 
 function getInitials(name) {
