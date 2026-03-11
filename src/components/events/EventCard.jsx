@@ -16,7 +16,14 @@ function TicketPrice({ tickets }) {
 }
 
 function AttendeeAvatars({ recentAttendees, attendeeCount, avatarSize = 24 }) {
-  if (!attendeeCount || attendeeCount === 0) return null
+  if (!attendeeCount || attendeeCount === 0) {
+    return (
+      <div className="flex items-center gap-1.5">
+        <Users size={14} className="text-text-muted shrink-0" />
+        <span className="text-[13px] text-text-muted">No attendees yet</span>
+      </div>
+    )
+  }
 
   const overlap = avatarSize * 0.35
   const displayAttendees = (recentAttendees || []).slice(0, 5)
@@ -36,7 +43,7 @@ function AttendeeAvatars({ recentAttendees, attendeeCount, avatarSize = 24 }) {
                 left: index * (avatarSize - overlap),
                 width: avatarSize,
                 height: avatarSize,
-                zIndex: displayAttendees.length - index,
+                zIndex: index + 1,
                 boxShadow: '0 0 8px rgba(74, 125, 255, 0.19)',
               }}
             >
