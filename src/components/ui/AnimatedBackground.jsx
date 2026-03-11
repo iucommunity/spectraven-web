@@ -1,91 +1,101 @@
 import { useEffect, useRef } from 'react'
 
-// Generate shapes with random positions, directions, and constant speeds
-function createShapes() {
-  const colors = [
-    'rgba(86,105,255,0.12)',
-    'rgba(159,3,255,0.10)',
-    'rgba(233,30,140,0.08)',
-    'rgba(86,105,255,0.10)',
-    'rgba(159,3,255,0.08)',
-    'rgba(100,80,255,0.09)',
-  ]
+// Matches Flutter _DreamyPainter shapes from app_scaffold.dart exactly
+// { cx, cy, r, color:[r,g,b,a], speedX, speedY, phaseX, phaseY, shape (0=circle,1=roundedTriangle,2=blob), rotSpeed }
+const SHAPES = [
+  // Pink circles — large and prominent
+  { cx: 0.20, cy: 0.25, r: 0.38, color: [217, 70, 168, 0.27], speedX: 0.031, speedY: 0.023, phaseX: 0.0, phaseY: 1.5, shape: 0, rotSpeed: 0.008 },
+  { cx: 0.70, cy: 0.65, r: 0.34, color: [224, 96, 176, 0.25], speedX: 0.019, speedY: 0.027, phaseX: 2.1, phaseY: 0.8, shape: 0, rotSpeed: 0.0 },
+  // Rounded triangle — pink
+  { cx: 0.45, cy: 0.80, r: 0.28, color: [196, 64, 144, 0.22], speedX: 0.025, speedY: 0.017, phaseX: 4.0, phaseY: 3.2, shape: 1, rotSpeed: 0.012 },
+  // Blue circle
+  { cx: 0.80, cy: 0.20, r: 0.32, color: [74, 125, 255, 0.24], speedX: 0.022, speedY: 0.030, phaseX: 1.2, phaseY: 4.5, shape: 0, rotSpeed: 0.0 },
+  // Irregular blob — blue
+  { cx: 0.30, cy: 0.50, r: 0.26, color: [111, 160, 255, 0.22], speedX: 0.028, speedY: 0.021, phaseX: 3.5, phaseY: 2.0, shape: 2, rotSpeed: 0.010 },
+  // Red circle
+  { cx: 0.55, cy: 0.35, r: 0.24, color: [255, 77, 106, 0.19], speedX: 0.015, speedY: 0.026, phaseX: 5.0, phaseY: 1.0, shape: 0, rotSpeed: 0.0 },
+  // Rounded triangle — red
+  { cx: 0.15, cy: 0.75, r: 0.20, color: [255, 48, 80, 0.16], speedX: 0.024, speedY: 0.018, phaseX: 0.7, phaseY: 3.8, shape: 1, rotSpeed: 0.015 },
+  // Irregular blob — purple
+  { cx: 0.85, cy: 0.55, r: 0.22, color: [144, 96, 221, 0.19], speedX: 0.018, speedY: 0.024, phaseX: 1.8, phaseY: 5.2, shape: 2, rotSpeed: 0.009 },
+]
 
-  const shapes = []
+const BASE_COLOR = '#0A0515'
+const BLUR_RADIUS = 50
 
-  // Circles
-  for (let i = 0; i < 6; i++) {
-    const angle = Math.random() * Math.PI * 2
-    const speed = 0.3 + Math.random() * 0.4
-    shapes.push({
-      type: 'circle',
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: 80 + Math.random() * 140,
-      color: colors[i % colors.length],
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
+function drawRoundedTriangle(ctx, cx, cy, radius, rotation) {
+  const cornerRadius = 0.25
+  const cr = radius * cornerRadius
+
+  const vertices = []
+  for (let i = 0; i < 3; i++) {
+    const angle = rotation + (i * 2 * Math.PI / 3) - Math.PI / 2
+    vertices.push({
+      x: cx + radius * 0.85 * Math.cos(angle),
+      y: cy + radius * 0.85 * Math.sin(angle),
     })
   }
 
-  // Blunt-cornered triangles (rounded)
-  for (let i = 0; i < 5; i++) {
-    const angle = Math.random() * Math.PI * 2
-    const speed = 0.2 + Math.random() * 0.35
-    shapes.push({
-      type: 'roundedTriangle',
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: 40 + Math.random() * 60,
-      color: colors[(i + 2) % colors.length],
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      rotation: Math.random() * 360,
-      rotSpeed: (Math.random() - 0.5) * 0.4,
+  ctx.beginPath()
+  for (let i = 0; i < 3; i++) {
+    const curr = vertices[i]
+    const next = vertices[(i + 1) % 3]
+    const prev = vertices[(i + 2) % 3]
+
+    const toPrevX = prev.x - curr.x, toPrevY = prev.y - curr.y
+    const toNextX = next.x - curr.x, toNextY = next.y - curr.y
+    const lenPrev = Math.sqrt(toPrevX * toPrevX + toPrevY * toPrevY)
+    const lenNext = Math.sqrt(toNextX * toNextX + toNextY * toNextY)
+
+    const p1x = curr.x + (toPrevX / lenPrev) * cr
+    const p1y = curr.y + (toPrevY / lenPrev) * cr
+    const p2x = curr.x + (toNextX / lenNext) * cr
+    const p2y = curr.y + (toNextY / lenNext) * cr
+
+    if (i === 0) ctx.moveTo(p1x, p1y)
+    else ctx.lineTo(p1x, p1y)
+    ctx.quadraticCurveTo(curr.x, curr.y, p2x, p2y)
+  }
+  ctx.closePath()
+}
+
+function drawBlob(ctx, cx, cy, radius, rotation, t) {
+  const pointCount = 6
+  const points = []
+  for (let i = 0; i < pointCount; i++) {
+    const angle = rotation + (i * 2 * Math.PI / pointCount)
+    // Vary radius per point using sin for organic feel — matches Flutter exactly
+    const r = radius * (0.7 + 0.3 * Math.sin(angle * 2.3 + t * 0.5 + i * 1.7))
+    points.push({
+      x: cx + r * Math.cos(angle),
+      y: cy + r * Math.sin(angle),
     })
   }
 
-  // Irregular blobs (organic circles)
-  for (let i = 0; i < 5; i++) {
-    const angle = Math.random() * Math.PI * 2
-    const speed = 0.25 + Math.random() * 0.3
-    // Generate random radii offsets for blob shape
-    const points = []
-    const numPoints = 6 + Math.floor(Math.random() * 4)
-    for (let j = 0; j < numPoints; j++) {
-      points.push(0.6 + Math.random() * 0.4)
-    }
-    shapes.push({
-      type: 'blob',
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: 60 + Math.random() * 120,
-      color: colors[(i + 4) % colors.length],
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      points,
-      rotation: Math.random() * 360,
-      rotSpeed: (Math.random() - 0.5) * 0.2,
-    })
+  ctx.beginPath()
+  ctx.moveTo(
+    (points[pointCount - 1].x + points[0].x) / 2,
+    (points[pointCount - 1].y + points[0].y) / 2,
+  )
+  for (let i = 0; i < pointCount; i++) {
+    const curr = points[i]
+    const next = points[(i + 1) % pointCount]
+    const midX = (curr.x + next.x) / 2
+    const midY = (curr.y + next.y) / 2
+    ctx.quadraticCurveTo(curr.x, curr.y, midX, midY)
   }
-
-  return shapes
+  ctx.closePath()
 }
 
 export default function AnimatedBackground() {
   const canvasRef = useRef(null)
   const animRef = useRef(null)
-  const shapesRef = useRef(null)
+  const startTimeRef = useRef(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
-
-    if (!shapesRef.current) {
-      shapesRef.current = createShapes()
-    }
-    const shapes = shapesRef.current
 
     const resize = () => {
       canvas.width = window.innerWidth
@@ -94,114 +104,57 @@ export default function AnimatedBackground() {
     resize()
     window.addEventListener('resize', resize)
 
-    const drawCircle = (x, y, size, color) => {
-      ctx.beginPath()
-      ctx.arc(x, y, size / 2, 0, Math.PI * 2)
-      ctx.fillStyle = color
-      ctx.fill()
-    }
+    const animate = (timestamp) => {
+      if (!startTimeRef.current) startTimeRef.current = timestamp
+      const t = (timestamp - startTimeRef.current) / 1000
 
-    const drawRoundedTriangle = (x, y, size, color, rotation) => {
+      const w = canvas.width
+      const h = canvas.height
+
+      // Dark base fill — matches Flutter Color(0xFF0A0515)
+      ctx.fillStyle = BASE_COLOR
+      ctx.fillRect(0, 0, w, h)
+
+      // Apply blur for all shapes
       ctx.save()
-      ctx.translate(x, y)
-      ctx.rotate((rotation * Math.PI) / 180)
-      const r = size * 0.15 // corner radius
-      const h = size * 0.866 // height of equilateral triangle
-      // Three vertices of equilateral triangle
-      const pts = [
-        { x: 0, y: -h / 2 },
-        { x: size / 2, y: h / 2 },
-        { x: -size / 2, y: h / 2 },
-      ]
-      ctx.beginPath()
-      for (let i = 0; i < 3; i++) {
-        const curr = pts[i]
-        const next = pts[(i + 1) % 3]
-        const prev = pts[(i + 2) % 3]
-        // Vectors from current vertex to adjacent vertices
-        const dx1 = prev.x - curr.x, dy1 = prev.y - curr.y
-        const dx2 = next.x - curr.x, dy2 = next.y - curr.y
-        const len1 = Math.sqrt(dx1 * dx1 + dy1 * dy1)
-        const len2 = Math.sqrt(dx2 * dx2 + dy2 * dy2)
-        // Points offset from vertex toward adjacent vertices
-        const p1x = curr.x + (dx1 / len1) * r
-        const p1y = curr.y + (dy1 / len1) * r
-        const p2x = curr.x + (dx2 / len2) * r
-        const p2y = curr.y + (dy2 / len2) * r
-        if (i === 0) ctx.moveTo(p1x, p1y)
-        else ctx.lineTo(p1x, p1y)
-        ctx.quadraticCurveTo(curr.x, curr.y, p2x, p2y)
-      }
-      ctx.closePath()
-      ctx.fillStyle = color
-      ctx.fill()
-      ctx.restore()
-    }
+      ctx.filter = `blur(${BLUR_RADIUS}px)`
 
-    const drawBlob = (x, y, size, color, points, rotation) => {
-      ctx.save()
-      ctx.translate(x, y)
-      ctx.rotate((rotation * Math.PI) / 180)
-      const n = points.length
-      const angleStep = (Math.PI * 2) / n
-      // Build smooth blob using bezier curves
-      const pts = points.map((r, i) => ({
-        x: Math.cos(angleStep * i) * (size / 2) * r,
-        y: Math.sin(angleStep * i) * (size / 2) * r,
-      }))
-      ctx.beginPath()
-      ctx.moveTo(
-        (pts[n - 1].x + pts[0].x) / 2,
-        (pts[n - 1].y + pts[0].y) / 2
-      )
-      for (let i = 0; i < n; i++) {
-        const next = pts[(i + 1) % n]
-        const midX = (pts[i].x + next.x) / 2
-        const midY = (pts[i].y + next.y) / 2
-        ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY)
-      }
-      ctx.closePath()
-      ctx.fillStyle = color
-      ctx.fill()
-      ctx.restore()
-    }
+      for (const s of SHAPES) {
+        // Sine/cosine oscillation with ±8% offset — matches Flutter exactly
+        const dx = Math.sin(t * s.speedX * Math.PI * 2 + s.phaseX) * 0.08
+        const dy = Math.cos(t * s.speedY * Math.PI * 2 + s.phaseY) * 0.08
 
-    const animate = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
+        const cx = (s.cx + dx) * w
+        const cy = (s.cy + dy) * h
+        const radius = s.r * w
 
-      shapes.forEach(shape => {
-        // Update position (percentage-based)
-        shape.x += shape.vx * 0.02
-        shape.y += shape.vy * 0.02
+        // Radial gradient: center color fading to transparent
+        const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius)
+        const [r, g, b, a] = s.color
+        gradient.addColorStop(0, `rgba(${r},${g},${b},${a})`)
+        gradient.addColorStop(1, `rgba(${r},${g},${b},0)`)
+        ctx.fillStyle = gradient
 
-        // Bounce off edges with padding
-        const pad = 5
-        if (shape.x < -pad) { shape.x = -pad; shape.vx *= -1 }
-        if (shape.x > 100 + pad) { shape.x = 100 + pad; shape.vx *= -1 }
-        if (shape.y < -pad) { shape.y = -pad; shape.vy *= -1 }
-        if (shape.y > 100 + pad) { shape.y = 100 + pad; shape.vy *= -1 }
+        const rotation = t * s.rotSpeed * Math.PI * 2
 
-        // Update rotation for types that have it
-        if (shape.rotSpeed) {
-          shape.rotation += shape.rotSpeed
+        if (s.shape === 1) {
+          drawRoundedTriangle(ctx, cx, cy, radius, rotation)
+          ctx.fill()
+        } else if (s.shape === 2) {
+          drawBlob(ctx, cx, cy, radius, rotation, t)
+          ctx.fill()
+        } else {
+          ctx.beginPath()
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2)
+          ctx.fill()
         }
+      }
 
-        const px = (shape.x / 100) * canvas.width
-        const py = (shape.y / 100) * canvas.height
-
-        if (shape.type === 'circle') {
-          drawCircle(px, py, shape.size, shape.color)
-        } else if (shape.type === 'roundedTriangle') {
-          drawRoundedTriangle(px, py, shape.size, shape.color, shape.rotation)
-        } else if (shape.type === 'blob') {
-          drawBlob(px, py, shape.size, shape.color, shape.points, shape.rotation)
-        }
-      })
-
+      ctx.restore()
       animRef.current = requestAnimationFrame(animate)
     }
 
-    animate()
+    animRef.current = requestAnimationFrame(animate)
 
     return () => {
       window.removeEventListener('resize', resize)
@@ -213,7 +166,7 @@ export default function AnimatedBackground() {
     <canvas
       ref={canvasRef}
       className="fixed inset-0 pointer-events-none"
-      style={{ zIndex: 0, filter: 'blur(40px)' }}
+      style={{ zIndex: 0 }}
     />
   )
 }

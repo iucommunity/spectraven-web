@@ -18,7 +18,9 @@ export class UserModel {
     this.longitude = data.longitude || 0
     this.stripeAccountId = data.stripe_account_id || ''
     this.walletAddress = data.wallet_address || ''
+    this.virtualWalletAddress = data.virtual_wallet_address || ''
     this.avatarUrl = data.avatar_url || ''
+    this.isVendor = data.is_vendor || false
   }
 
   get fullName() {

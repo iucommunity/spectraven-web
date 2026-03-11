@@ -1,6 +1,58 @@
 import { useNavigate } from 'react-router-dom'
-import { Calendar, MapPin } from 'lucide-react'
+import { Calendar, MapPin, Users } from 'lucide-react'
 import { appHelper } from '../../lib/helpers/appHelper'
+
+function AttendeeAvatars({ recentAttendees, attendeeCount, avatarSize = 24 }) {
+  if (!attendeeCount || attendeeCount === 0) return null
+
+  const overlap = avatarSize * 0.35
+  const displayAttendees = (recentAttendees || []).slice(0, 5)
+  const totalWidth = displayAttendees.length > 0
+    ? (displayAttendees.length - 1) * (avatarSize - overlap) + avatarSize
+    : 0
+
+  return (
+    <div className="flex items-center gap-2 mt-2">
+      {displayAttendees.length > 0 && (
+        <div className="relative" style={{ width: totalWidth, height: avatarSize }}>
+          {displayAttendees.map((attendee, index) => (
+            <div
+              key={attendee.id || index}
+              className="absolute top-0 rounded-full border-[1.5px] border-[#4A7DFF]/40 overflow-hidden"
+              style={{
+                left: index * (avatarSize - overlap),
+                width: avatarSize,
+                height: avatarSize,
+                zIndex: displayAttendees.length - index,
+                boxShadow: '0 0 8px rgba(74, 125, 255, 0.19)',
+              }}
+            >
+              {attendee.avatarUrl ? (
+                <img
+                  src={attendee.avatarUrl}
+                  alt={attendee.firstName}
+                  className="w-full h-full object-cover rounded-full"
+                />
+              ) : (
+                <div className="w-full h-full bg-secondary flex items-center justify-center rounded-full">
+                  <span className="text-text-primary font-semibold" style={{ fontSize: avatarSize * 0.45 }}>
+                    {attendee.firstName ? attendee.firstName[0].toUpperCase() : '?'}
+                  </span>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="flex items-center gap-1">
+        {displayAttendees.length === 0 && <Users size={14} className="text-text-muted shrink-0" />}
+        <span className="text-[13px] text-text-secondary font-medium">
+          {attendeeCount} attending
+        </span>
+      </div>
+    </div>
+  )
+}
 
 export default function EventCard({ event, onClick, browsable = false }) {
   const navigate = useNavigate()
@@ -57,6 +109,13 @@ export default function EventCard({ event, onClick, browsable = false }) {
             {event.venueTitle || event.fullAddress || 'Not Set'}
           </span>
         </div>
+
+        {/* Attendee avatars — matches Flutter EventAttendeesWidget */}
+        <AttendeeAvatars
+          recentAttendees={event.recentAttendees}
+          attendeeCount={event.attendeeCount}
+          avatarSize={24}
+        />
       </div>
     </div>
   )

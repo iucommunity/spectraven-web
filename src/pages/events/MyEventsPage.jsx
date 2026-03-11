@@ -3,13 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import { eventService, algoliaService } from '../../lib/services'
 import { EVENT_CATEGORIES } from '../../lib/constants'
 import EventCard from '../../components/events/EventCard'
-import { Search, Plus, ChevronLeft, ChevronRight, Loader2, ChevronRight as Arrow } from 'lucide-react'
+import CreateEventDialog from '../../components/events/CreateEventDialog'
+import { Search, Plus, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
 
 const PAGE_SIZE = 8
 
 export default function MyEventsPage() {
   const navigate = useNavigate()
   const [mainTab, setMainTab] = useState('discover') // 'discover' | 'myevents'
+  const [showCreateDialog, setShowCreateDialog] = useState(false)
 
   return (
     <div>
@@ -37,7 +39,9 @@ export default function MyEventsPage() {
         </button>
       </div>
 
-      {mainTab === 'discover' ? <DiscoverEvents /> : <MyEvents navigate={navigate} />}
+      {mainTab === 'discover' ? <DiscoverEvents /> : <MyEvents navigate={navigate} onCreateEvent={() => setShowCreateDialog(true)} />}
+
+      <CreateEventDialog isOpen={showCreateDialog} onClose={() => setShowCreateDialog(false)} />
     </div>
   )
 }
@@ -140,7 +144,7 @@ function DiscoverEvents() {
 }
 
 /* ─── My Events Tab ─── */
-function MyEvents({ navigate }) {
+function MyEvents({ navigate, onCreateEvent }) {
   const [subTab, setSubTab] = useState('upcoming') // 'upcoming' | 'past'
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
@@ -205,7 +209,7 @@ function MyEvents({ navigate }) {
             />
           </div>
           <button
-            onClick={() => navigate('/events/create')}
+            onClick={onCreateEvent}
             className="flex items-center gap-2 px-4 py-2.5 bg-[#5669FF] text-white rounded-xl text-[13px] font-semibold hover:bg-primary-hover cursor-pointer shadow-md shadow-[#5669FF]/25"
           >
             <Plus size={16} />
@@ -226,7 +230,7 @@ function MyEvents({ navigate }) {
           </p>
           {subTab === 'upcoming' && (
             <button
-              onClick={() => navigate('/events/create')}
+              onClick={onCreateEvent}
               className="px-6 py-2.5 bg-[#5669FF] text-white rounded-xl font-medium hover:bg-primary-hover cursor-pointer"
             >
               Create Your First Event

@@ -2,14 +2,28 @@ export class Ticket {
   constructor(data = {}) {
     this.price = data.price || 0
     this.quantity = data.quantity || 0
+    this.description = data.description || ''
   }
 
   toMap() {
-    return { price: this.price, quantity: this.quantity }
+    return { price: this.price, quantity: this.quantity, description: this.description }
   }
 
   static fromMap(data) {
     return new Ticket(data)
+  }
+}
+
+// Matches Flutter RecentAttendee (event_model.dart)
+export class RecentAttendee {
+  constructor(data = {}) {
+    this.id = data.id || ''
+    this.avatarUrl = data.avatar_url || ''
+    this.firstName = data.first_name || ''
+  }
+
+  static fromMap(data) {
+    return new RecentAttendee(data)
   }
 }
 
@@ -118,6 +132,8 @@ export class EventModel {
     this.expenses = (data.expenses || []).map(e => ExpenseModel.fromMap(e))
     this.tasks = (data.tasks || []).map(t => TaskModel.fromMap(t))
     this.collaborators = (data.collaborators || []).map(c => Collaborator.fromMap(c))
+    this.attendeeCount = data.attendee_count || 0
+    this.recentAttendees = (data.recent_attendees || []).map(a => RecentAttendee.fromMap(a))
   }
 
   get isEditable() {

@@ -38,6 +38,7 @@ export const PAY_TYPES = {
   FREE: 'Free',
   PAID: 'Paid',
   CRYPTO: 'Crypto',
+  BOTH: 'Both',
 }
 
 export const VISIBILITY = {

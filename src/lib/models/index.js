@@ -1,7 +1,10 @@
 export { UserModel } from './UserModel'
-export { EventModel, Ticket, TaskModel, ExpenseModel, Collaborator } from './EventModel'
+export { EventModel, Ticket, RecentAttendee, TaskModel, ExpenseModel, Collaborator } from './EventModel'
 export { VenueModel, CateringModel, DecorationModel } from './VenueModel'
 export { ChatRoom, ChatUserInfo, LastMessage, Message, Reaction } from './ChatModels'
+export { VendorProfileModel } from './VendorProfileModel'
+export { ServiceListingModel } from './ServiceListingModel'
+export { BookingModel } from './BookingModel'
 
 export class ReviewModel {
   constructor(data = {}, id = '') {
@@ -61,6 +64,7 @@ export class GuestModel {
     this.id = id || ''
     this.firstName = data.first_name || ''
     this.lastName = data.last_name || ''
+    this.avatarUrl = data.avatar_url || ''
     this.attendingStatus = data.attending_status || 'Pending'
     this.createdAt = data.created_at?.seconds
       ? new Date(data.created_at.seconds * 1000)

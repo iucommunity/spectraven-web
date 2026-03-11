@@ -23,7 +23,6 @@ export default function EditProfilePage() {
   const [form, setForm] = useState({
     firstName: userDetail?.firstName || '',
     lastName: userDetail?.lastName || '',
-    phoneNumber: userDetail?.phoneNumber || '',
     address: userDetail?.address || '',
     address1: userDetail?.address1 || '',
     city: userDetail?.city || '',
@@ -42,7 +41,9 @@ export default function EditProfilePage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!form.firstName || !form.lastName) return toast.error('Name is required')
+    if (!form.firstName || !form.lastName || !form.address || !form.city || !form.state || !form.zipCode) {
+      return toast.error('Please fill in all required fields')
+    }
     setLoading(true)
     try {
       await userService.updateUserProfile({
@@ -79,23 +80,22 @@ export default function EditProfilePage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            <div><label className={labelCls}>First Name</label><input value={form.firstName} onChange={e => u('firstName', e.target.value)} className={inputCls} /></div>
-            <div><label className={labelCls}>Last Name</label><input value={form.lastName} onChange={e => u('lastName', e.target.value)} className={inputCls} /></div>
+            <div><label className={labelCls}>First Name <span className="text-red-400">*</span></label><input value={form.firstName} onChange={e => u('firstName', e.target.value)} className={inputCls} /></div>
+            <div><label className={labelCls}>Last Name <span className="text-red-400">*</span></label><input value={form.lastName} onChange={e => u('lastName', e.target.value)} className={inputCls} /></div>
           </div>
-          <div><label className={labelCls}>Phone</label><input type="tel" value={form.phoneNumber} onChange={e => u('phoneNumber', e.target.value)} className={inputCls} /></div>
-          <div><label className={labelCls}>Street Address</label><input value={form.address} onChange={e => u('address', e.target.value)} className={inputCls} /></div>
-          <div><label className={labelCls}>Address Line 2</label><input value={form.address1} onChange={e => u('address1', e.target.value)} className={inputCls} /></div>
+          <div><label className={labelCls}>Street Address <span className="text-red-400">*</span></label><input value={form.address} onChange={e => u('address', e.target.value)} className={inputCls} /></div>
+          <div><label className={labelCls}>Address Line 2</label><input value={form.address1} onChange={e => u('address1', e.target.value)} className={inputCls} placeholder="Optional" /></div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className={labelCls}>State</label>
+              <label className={labelCls}>State <span className="text-red-400">*</span></label>
               <select value={form.state} onChange={e => u('state', e.target.value)} className={inputCls}>
                 <option value="">Select</option>
                 {US_STATES.map(s => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>
-            <div><label className={labelCls}>City</label><input value={form.city} onChange={e => u('city', e.target.value)} className={inputCls} /></div>
+            <div><label className={labelCls}>City <span className="text-red-400">*</span></label><input value={form.city} onChange={e => u('city', e.target.value)} className={inputCls} /></div>
           </div>
-          <div><label className={labelCls}>Zip Code</label><input value={form.zipCode} onChange={e => u('zipCode', e.target.value)} className={inputCls} /></div>
+          <div><label className={labelCls}>Zip Code <span className="text-red-400">*</span></label><input value={form.zipCode} onChange={e => u('zipCode', e.target.value)} className={inputCls} /></div>
 
           <div className="flex gap-3 pt-2">
             <button type="button" onClick={() => navigate('/profile')}
