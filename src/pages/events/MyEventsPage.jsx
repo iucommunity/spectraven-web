@@ -67,11 +67,10 @@ function DiscoverEvents() {
         }))
         setEvents(hits)
       } else {
-        const cat = category !== 'All' ? category : null
+        // Fetch all public events without category filter (avoids missing composite index)
         const result = await eventService.getPublicEvents({
           lastDoc: reset ? null : lastDoc,
           pageSize: 50,
-          category: cat,
         })
         setEvents(prev => reset ? result.events : [...prev, ...result.events])
         setLastDoc(result.lastDoc)
@@ -80,15 +79,24 @@ function DiscoverEvents() {
     finally { setLoading(false) }
   }
 
+  // Re-fetch only when search changes
   useEffect(() => {
     setEvents([])
     setLastDoc(null)
     setPage(1)
     loadEvents(true)
-  }, [search, category])
+  }, [search])
 
-  const totalPages = Math.max(1, Math.ceil(events.length / PAGE_SIZE))
-  const paged = events.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  // Reset page when category changes (client-side filter)
+  useEffect(() => { setPage(1) }, [category])
+
+  // Apply category filter client-side
+  const filtered = category === 'All'
+    ? events
+    : events.filter(e => e.category === category)
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   return (
     <>
@@ -136,8 +144,8 @@ function DiscoverEvents() {
       )}
 
       {/* Pagination */}
-      {events.length > PAGE_SIZE && (
-        <Pagination page={page} setPage={setPage} totalPages={totalPages} total={events.length} />
+      {filtered.length > PAGE_SIZE && (
+        <Pagination page={page} setPage={setPage} totalPages={totalPages} total={filtered.length} />
       )}
     </>
   )

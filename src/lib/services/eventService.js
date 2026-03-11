@@ -22,9 +22,9 @@ export const eventService = {
       start: Math.floor(start.getTime() / 1000),
       end: Math.floor(end.getTime() / 1000),
       visibility,
+      pay_type: payType || 'Free',
     }
     if (visibility === 'public' && payType && payType !== 'Free') {
-      params.pay_type = payType
       params.tickets = tickets.map(t => t.toMap())
       params.max_tickets_per_user = maxTicketsPerUser
     }

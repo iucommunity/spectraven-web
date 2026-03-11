@@ -141,7 +141,7 @@ export class EventModel {
   }
 
   get isPaid() {
-    return this.payType === 'Paid' || this.payType === 'Crypto'
+    return this.payType === 'USD' || this.payType === 'USDC' || this.payType === 'Both'
   }
 
   get isPublic() {

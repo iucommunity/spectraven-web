@@ -36,8 +36,8 @@ export const EVENT_CATEGORIES = [
 
 export const PAY_TYPES = {
   FREE: 'Free',
-  PAID: 'Paid',
-  CRYPTO: 'Crypto',
+  PAID: 'USD',
+  CRYPTO: 'USDC',
   BOTH: 'Both',
 }
 
