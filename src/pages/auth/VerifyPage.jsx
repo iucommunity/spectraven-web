@@ -54,6 +54,13 @@ export default function VerifyPage() {
     try {
       const result = await authService.verifyCode(vcode, email)
       if (result) {
+        // Reload user and force-refresh ID token so emailVerified claim is updated
+        // Matches Flutter: AuthService.me?.reload() + getIdToken(true)
+        const currentUser = authService.me
+        if (currentUser) {
+          await currentUser.reload()
+          await currentUser.getIdToken(true)
+        }
         toast.success('Email verified!')
         navigate('/profile-complete')
       } else {
