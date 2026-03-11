@@ -2,6 +2,19 @@ import { useNavigate } from 'react-router-dom'
 import { Calendar, MapPin, Users } from 'lucide-react'
 import { appHelper } from '../../lib/helpers/appHelper'
 
+function TicketPrice({ tickets }) {
+  if (!tickets || tickets.length === 0) return null
+  const prices = tickets.map(t => t.price || 0)
+  const minPrice = Math.min(...prices)
+  const isFree = minPrice === 0 && prices.every(p => p === 0)
+
+  return (
+    <span className="text-[13px] font-semibold text-[#5669FF] whitespace-nowrap">
+      {isFree ? 'Free' : `$${minPrice.toFixed(0)}${prices.length > 1 ? '+' : ''}`}
+    </span>
+  )
+}
+
 function AttendeeAvatars({ recentAttendees, attendeeCount, avatarSize = 24 }) {
   if (!attendeeCount || attendeeCount === 0) return null
 
@@ -12,7 +25,7 @@ function AttendeeAvatars({ recentAttendees, attendeeCount, avatarSize = 24 }) {
     : 0
 
   return (
-    <div className="flex items-center gap-2 mt-2">
+    <div className="flex items-center gap-2">
       {displayAttendees.length > 0 && (
         <div className="relative" style={{ width: totalWidth, height: avatarSize }}>
           {displayAttendees.map((attendee, index) => (
@@ -110,12 +123,15 @@ export default function EventCard({ event, onClick, browsable = false }) {
           </span>
         </div>
 
-        {/* Attendee avatars — matches Flutter EventAttendeesWidget */}
-        <AttendeeAvatars
-          recentAttendees={event.recentAttendees}
-          attendeeCount={event.attendeeCount}
-          avatarSize={24}
-        />
+        {/* Attendee avatars + ticket price */}
+        <div className="flex items-center justify-between mt-2">
+          <AttendeeAvatars
+            recentAttendees={event.recentAttendees}
+            attendeeCount={event.attendeeCount}
+            avatarSize={24}
+          />
+          <TicketPrice tickets={event.tickets} />
+        </div>
       </div>
     </div>
   )
