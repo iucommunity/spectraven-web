@@ -98,7 +98,7 @@ export default function ProfileCompletePage() {
                 value={form.phoneNumber}
                 onChange={e => u('phoneNumber', e.target.value)}
                 className={`${inputCls} pl-10`}
-                placeholder="+1 (555) 000-0000"
+                placeholder="+15550000000"
               />
             </div>
           </div>

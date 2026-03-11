@@ -14,20 +14,26 @@ export const userService = {
 
   async createProfile({ firstName, lastName, phoneNumber, address, address1, city, state, country, zipCode, fullAddress, latitude, longitude }) {
     const fn = httpsCallable(functions, 'createProfile')
-    const result = await fn({
+    // Clean phone to E.164 format (digits only, with optional leading +)
+    const cleanPhone = phoneNumber.replace(/[\s\-().]/g, '')
+    // Clean zip to exactly 5 digits
+    const cleanZip = zipCode.replace(/\D/g, '').slice(0, 5)
+    // Build payload matching Zod .strict() schema — omit address1 if empty
+    const payload = {
       first_name: firstName,
       last_name: lastName,
-      phone_number: phoneNumber,
+      phone_number: cleanPhone,
       address,
-      address1,
       city,
       state,
-      country,
-      zip_code: zipCode,
+      country: country || 'US',
+      zip_code: cleanZip,
       full_address: fullAddress,
-      latitude,
-      longitude,
-    })
+      latitude: typeof latitude === 'number' ? latitude : 0,
+      longitude: typeof longitude === 'number' ? longitude : 0,
+    }
+    if (address1) payload.address1 = address1
+    const result = await fn(payload)
     await authService.loadUserDetail()
     return result.data
   },
@@ -53,19 +59,22 @@ export const userService = {
     }
 
     const fn = httpsCallable(functions, 'updateProfile')
-    const result = await fn({
+    const cleanZip = zipCode.replace(/\D/g, '').slice(0, 5)
+    // Build payload matching Zod .strict() schema — omit address1 if empty
+    const payload = {
       first_name: firstName,
       last_name: lastName,
       address,
-      address1,
       city,
       state,
-      zip_code: zipCode,
+      zip_code: cleanZip,
       full_address: coords.fullAddress || fullAddr,
-      latitude: coords.latitude,
-      longitude: coords.longitude,
+      latitude: typeof coords.latitude === 'number' ? coords.latitude : 0,
+      longitude: typeof coords.longitude === 'number' ? coords.longitude : 0,
       avatar_url: avatarUrl,
-    })
+    }
+    if (address1) payload.address1 = address1
+    const result = await fn(payload)
     await authService.loadUserDetail()
     return result.data
   },
