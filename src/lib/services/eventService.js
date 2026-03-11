@@ -222,20 +222,35 @@ export const eventService = {
     return (await fn({ ticketId })).data
   },
 
-  // Ticket sales aggregation
-  async getTicketSales(eventId) {
+  // Ticket sales aggregation with per-tier and fiat/USDC breakdown
+  async getTicketSales(eventId, eventTickets = []) {
     const q = query(
       collectionGroup(db, 'tickets'),
       where('event_id', '==', eventId)
     )
     const snap = await getDocs(q)
     let totalSold = 0
-    let totalRevenue = 0
+    let totalFiat = 0
+    let totalUSDC = 0
+    const soldByTier = {}
+
     snap.docs.forEach(d => {
       const data = d.data()
-      totalSold += data.quantity || 0
-      totalRevenue += (data.quantity || 0) * (data.price || 0)
+      const qty = data.quantity || 0
+      const ticketIdx = data.ticket_id || '0'
+      totalSold += qty
+      soldByTier[ticketIdx] = (soldByTier[ticketIdx] || 0) + qty
+
+      if (data.is_fiat === false) {
+        // USDC: multiply qty by ticket price
+        const tierPrice = eventTickets[parseInt(ticketIdx)]?.price || 0
+        totalUSDC += qty * tierPrice
+      } else {
+        // Fiat: use actual_amount (in cents)
+        totalFiat += (data.actual_amount || 0) / 100
+      }
     })
-    return { totalSold, totalRevenue, tickets: snap.docs.map(d => d.data()) }
+
+    return { totalSold, totalFiat, totalUSDC, soldByTier }
   },
 }

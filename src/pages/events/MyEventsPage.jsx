@@ -1,85 +1,66 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { eventService, algoliaService } from '../../lib/services'
 import { EVENT_CATEGORIES } from '../../lib/constants'
 import EventCard from '../../components/events/EventCard'
 import CreateEventDialog from '../../components/events/CreateEventDialog'
-import BrowseEventPanel from '../../components/events/BrowseEventPanel'
-import MyEventDetailPanel from '../../components/events/MyEventDetailPanel'
+import EventDetailDialog from '../../components/events/EventDetailDialog'
+import MyEventDetailDialog from '../../components/events/MyEventDetailDialog'
 import { Search, Plus, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react'
 
 const PAGE_SIZE = 12
 
 export default function MyEventsPage() {
-  const navigate = useNavigate()
   const [mainTab, setMainTab] = useState('discover') // 'discover' | 'myevents'
   const [showCreateDialog, setShowCreateDialog] = useState(false)
   const [selectedEventId, setSelectedEventId] = useState(null)
 
-  // Clear selection when switching tabs
-  const handleTabChange = (tab) => {
-    setMainTab(tab)
-    setSelectedEventId(null)
-  }
-
   return (
-    <div className="flex gap-0 h-[calc(100vh-80px)]">
-      {/* ── Left panel: Event grid (2/3 or full width) ── */}
-      <div className={`flex flex-col min-w-0 transition-all duration-300 ${
-        selectedEventId ? 'flex-[2]' : 'flex-1'
-      }`}>
-        <div className="px-1 pb-2 shrink-0">
-          {/* Top-level tabs */}
-          <div className="flex items-center gap-1 mb-4 bg-surface-tertiary rounded-xl p-1 w-fit">
-            <button
-              onClick={() => handleTabChange('discover')}
-              className={`px-5 py-2.5 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${
-                mainTab === 'discover'
-                  ? 'bg-[#5669FF] text-white shadow-md shadow-[#5669FF]/25'
-                  : 'text-text-secondary hover:text-text-primary'
-              }`}
-            >
-              Discover Events
-            </button>
-            <button
-              onClick={() => handleTabChange('myevents')}
-              className={`px-5 py-2.5 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${
-                mainTab === 'myevents'
-                  ? 'bg-[#5669FF] text-white shadow-md shadow-[#5669FF]/25'
-                  : 'text-text-secondary hover:text-text-primary'
-              }`}
-            >
-              My Events
-            </button>
-          </div>
+    <div className="flex flex-col h-[calc(100vh-80px)]">
+      <div className="px-1 pb-2 shrink-0">
+        {/* Top-level tabs */}
+        <div className="flex items-center gap-1 mb-4 bg-surface-tertiary rounded-xl p-1 w-fit">
+          <button
+            onClick={() => setMainTab('discover')}
+            className={`px-5 py-2.5 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${
+              mainTab === 'discover'
+                ? 'bg-[#5669FF] text-white shadow-md shadow-[#5669FF]/25'
+                : 'text-text-secondary hover:text-text-primary'
+            }`}
+          >
+            Discover Events
+          </button>
+          <button
+            onClick={() => setMainTab('myevents')}
+            className={`px-5 py-2.5 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${
+              mainTab === 'myevents'
+                ? 'bg-[#5669FF] text-white shadow-md shadow-[#5669FF]/25'
+                : 'text-text-secondary hover:text-text-primary'
+            }`}
+          >
+            My Events
+          </button>
         </div>
-
-        <div className="flex-1 overflow-y-auto px-1 pb-4">
-          {mainTab === 'discover'
-            ? <DiscoverEvents selectedEventId={selectedEventId} onSelectEvent={setSelectedEventId} />
-            : <MyEvents navigate={navigate} onCreateEvent={() => setShowCreateDialog(true)} selectedEventId={selectedEventId} onSelectEvent={setSelectedEventId} />
-          }
-        </div>
-
-        <CreateEventDialog isOpen={showCreateDialog} onClose={() => setShowCreateDialog(false)} />
       </div>
 
-      {/* ── Right panel: Detail / Browse (1/3) ── */}
-      {selectedEventId && (
-        <div className="flex-1 min-w-[320px] max-w-[420px] border-l border-border bg-surface/60 backdrop-blur-sm">
-          {mainTab === 'discover' ? (
-            <BrowseEventPanel eventId={selectedEventId} onClose={() => setSelectedEventId(null)} />
-          ) : (
-            <MyEventDetailPanel eventId={selectedEventId} onClose={() => setSelectedEventId(null)} />
-          )}
-        </div>
+      <div className="flex-1 overflow-y-auto px-1 pb-4">
+        {mainTab === 'discover'
+          ? <DiscoverEvents onSelectEvent={setSelectedEventId} />
+          : <MyEvents onCreateEvent={() => setShowCreateDialog(true)} onSelectEvent={setSelectedEventId} />
+        }
+      </div>
+
+      <CreateEventDialog isOpen={showCreateDialog} onClose={() => setShowCreateDialog(false)} />
+      {mainTab === 'discover' ? (
+        <EventDetailDialog isOpen={!!selectedEventId} onClose={() => setSelectedEventId(null)} eventId={selectedEventId} />
+      ) : (
+        <MyEventDetailDialog isOpen={!!selectedEventId} onClose={() => setSelectedEventId(null)} eventId={selectedEventId} />
       )}
     </div>
   )
 }
 
 /* ─── Discover Events Tab ─── */
-function DiscoverEvents({ selectedEventId, onSelectEvent }) {
+function DiscoverEvents({ onSelectEvent }) {
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -173,7 +154,6 @@ function DiscoverEvents({ selectedEventId, onSelectEvent }) {
             <EventCard
               key={e.id}
               event={e}
-              selected={selectedEventId === e.id}
               onClick={(ev) => onSelectEvent(ev.id)}
             />
           ))}
@@ -189,7 +169,7 @@ function DiscoverEvents({ selectedEventId, onSelectEvent }) {
 }
 
 /* ─── My Events Tab ─── */
-function MyEvents({ navigate, onCreateEvent, selectedEventId, onSelectEvent }) {
+function MyEvents({ onCreateEvent, onSelectEvent }) {
   const [subTab, setSubTab] = useState('upcoming') // 'upcoming' | 'past'
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
@@ -288,7 +268,6 @@ function MyEvents({ navigate, onCreateEvent, selectedEventId, onSelectEvent }) {
             <EventCard
               key={e.id}
               event={e}
-              selected={selectedEventId === e.id}
               onClick={(ev) => onSelectEvent(ev.id)}
             />
           ))}
