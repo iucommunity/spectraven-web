@@ -10,7 +10,7 @@ const inputCls = "w-full pl-11 pr-4 py-3 rounded-xl border border-border bg-surf
 export default function ForgotPasswordPage() {
   const [step, setStep] = useState(0)
   const [email, setEmail] = useState('')
-  const [code, setCode] = useState(['', '', '', '', '', ''])
+  const [code, setCode] = useState(['', '', '', ''])
   const [pw, setPw] = useState('')
   const [confirm, setConfirm] = useState('')
   const [loading, setLoading] = useState(false)
@@ -35,7 +35,7 @@ export default function ForgotPasswordPage() {
 
   const verifyCode = async () => {
     const v = code.join('')
-    if (v.length < 6) return toast.error('Enter full 6-digit code')
+    if (v.length < 4) return toast.error('Enter full 4-digit code')
     setLoading(true)
     try {
       const r = await authService.verifyCode(v, email)
@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
     const c = [...code]
     c[i] = v
     setCode(c)
-    if (v && i < 5) refs.current[i + 1]?.focus()
+    if (v && i < 3) refs.current[i + 1]?.focus()
   }
 
   const onCodeKeyDown = (i, e) => {
@@ -79,12 +79,12 @@ export default function ForgotPasswordPage() {
 
   const onCodePaste = (e) => {
     e.preventDefault()
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6)
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 4)
     if (!pasted) return
     const c = [...code]
     for (let i = 0; i < pasted.length; i++) c[i] = pasted[i]
     setCode(c)
-    refs.current[Math.min(pasted.length, 5)]?.focus()
+    refs.current[Math.min(pasted.length, 3)]?.focus()
   }
 
   const handleResend = async () => {
@@ -150,7 +150,7 @@ export default function ForgotPasswordPage() {
           <p className="text-text-secondary mb-8">
             Sent to <span className="font-semibold text-text-primary">{email}</span>
           </p>
-          <div className="flex justify-center gap-2.5 mb-8" onPaste={onCodePaste}>
+          <div className="flex justify-center gap-3 mb-8" onPaste={onCodePaste}>
             {code.map((d, i) => (
               <input
                 key={i}
@@ -161,7 +161,7 @@ export default function ForgotPasswordPage() {
                 value={d}
                 onChange={e => onCodeChange(i, e.target.value)}
                 onKeyDown={e => onCodeKeyDown(i, e)}
-                className="w-12 h-14 text-center text-xl font-bold rounded-xl border border-border bg-surface/60 text-text-primary focus:outline-none focus:ring-2 focus:ring-[#5669FF]/30 focus:border-[#5669FF]/50 transition-colors"
+                className="w-14 h-16 text-center text-2xl font-bold rounded-xl border border-border bg-surface/60 text-text-primary focus:outline-none focus:ring-2 focus:ring-[#5669FF]/30 focus:border-[#5669FF]/50 transition-colors"
               />
             ))}
           </div>
@@ -189,7 +189,7 @@ export default function ForgotPasswordPage() {
                 <Lock size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" />
                 <input
                   type="password"
-                  placeholder="Min 8 chars, uppercase, lowercase, number"
+                  placeholder="At least 6 characters"
                   value={pw}
                   onChange={e => setPw(e.target.value)}
                   className={inputCls}

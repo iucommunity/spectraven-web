@@ -8,12 +8,14 @@ export default function VerifyPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const email = location.state?.email || ''
-  const [code, setCode] = useState(['', '', '', '', '', ''])
+  const [code, setCode] = useState(['', '', '', ''])
   const [loading, setLoading] = useState(false)
   const inputRefs = useRef([])
+  const hasSentRef = useRef(false)
 
   useEffect(() => {
-    if (email) {
+    if (email && !hasSentRef.current) {
+      hasSentRef.current = true
       authService.sendVerificationEmail(email).catch(() => {})
     }
     inputRefs.current[0]?.focus()
@@ -25,7 +27,7 @@ export default function VerifyPage() {
     const newCode = [...code]
     newCode[index] = value
     setCode(newCode)
-    if (value && index < 5) inputRefs.current[index + 1]?.focus()
+    if (value && index < 3) inputRefs.current[index + 1]?.focus()
   }
 
   const handleKeyDown = (index, e) => {
@@ -36,18 +38,18 @@ export default function VerifyPage() {
 
   const handlePaste = (e) => {
     e.preventDefault()
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6)
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 4)
     if (!pasted) return
     const newCode = [...code]
     for (let i = 0; i < pasted.length; i++) newCode[i] = pasted[i]
     setCode(newCode)
-    const focusIdx = Math.min(pasted.length, 5)
+    const focusIdx = Math.min(pasted.length, 3)
     inputRefs.current[focusIdx]?.focus()
   }
 
   const handleVerify = async () => {
     const vcode = code.join('')
-    if (vcode.length < 6) return toast.error('Please enter the full 6-digit code')
+    if (vcode.length < 4) return toast.error('Please enter the full 4-digit code')
     setLoading(true)
     try {
       const result = await authService.verifyCode(vcode, email)

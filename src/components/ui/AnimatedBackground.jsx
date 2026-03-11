@@ -1,27 +1,27 @@
 import { useEffect, useRef } from 'react'
 
-// Matches Flutter _DreamyPainter shapes from app_scaffold.dart exactly
-// { cx, cy, r, color:[r,g,b,a], speedX, speedY, phaseX, phaseY, shape (0=circle,1=roundedTriangle,2=blob), rotSpeed }
+// Each shape now has its own blur level for variety
+// blur: low = faintly visible shape edges, high = soft glow
 const SHAPES = [
-  // Pink circles — large and prominent
-  { cx: 0.20, cy: 0.25, r: 0.38, color: [217, 70, 168, 0.27], speedX: 0.031, speedY: 0.023, phaseX: 0.0, phaseY: 1.5, shape: 0, rotSpeed: 0.008 },
-  { cx: 0.70, cy: 0.65, r: 0.34, color: [224, 96, 176, 0.25], speedX: 0.019, speedY: 0.027, phaseX: 2.1, phaseY: 0.8, shape: 0, rotSpeed: 0.0 },
-  // Rounded triangle — pink
-  { cx: 0.45, cy: 0.80, r: 0.28, color: [196, 64, 144, 0.22], speedX: 0.025, speedY: 0.017, phaseX: 4.0, phaseY: 3.2, shape: 1, rotSpeed: 0.012 },
-  // Blue circle
-  { cx: 0.80, cy: 0.20, r: 0.32, color: [74, 125, 255, 0.24], speedX: 0.022, speedY: 0.030, phaseX: 1.2, phaseY: 4.5, shape: 0, rotSpeed: 0.0 },
-  // Irregular blob — blue
-  { cx: 0.30, cy: 0.50, r: 0.26, color: [111, 160, 255, 0.22], speedX: 0.028, speedY: 0.021, phaseX: 3.5, phaseY: 2.0, shape: 2, rotSpeed: 0.010 },
-  // Red circle
-  { cx: 0.55, cy: 0.35, r: 0.24, color: [255, 77, 106, 0.19], speedX: 0.015, speedY: 0.026, phaseX: 5.0, phaseY: 1.0, shape: 0, rotSpeed: 0.0 },
-  // Rounded triangle — red
-  { cx: 0.15, cy: 0.75, r: 0.20, color: [255, 48, 80, 0.16], speedX: 0.024, speedY: 0.018, phaseX: 0.7, phaseY: 3.8, shape: 1, rotSpeed: 0.015 },
-  // Irregular blob — purple
-  { cx: 0.85, cy: 0.55, r: 0.22, color: [144, 96, 221, 0.19], speedX: 0.018, speedY: 0.024, phaseX: 1.8, phaseY: 5.2, shape: 2, rotSpeed: 0.009 },
+  // Pink circle — large, moderate blur (visible)
+  { cx: 0.20, cy: 0.25, r: 0.45, color: [217, 70, 168, 0.30], speedX: 0.031, speedY: 0.023, phaseX: 0.0, phaseY: 1.5, shape: 0, rotSpeed: 0.008, blur: 25 },
+  // Pink circle — medium, heavy blur (soft glow)
+  { cx: 0.70, cy: 0.65, r: 0.40, color: [224, 96, 176, 0.28], speedX: 0.019, speedY: 0.027, phaseX: 2.1, phaseY: 0.8, shape: 0, rotSpeed: 0.0, blur: 45 },
+  // Rounded triangle — pink, light blur (most visible)
+  { cx: 0.45, cy: 0.80, r: 0.38, color: [196, 64, 144, 0.26], speedX: 0.025, speedY: 0.017, phaseX: 4.0, phaseY: 3.2, shape: 1, rotSpeed: 0.012, blur: 15 },
+  // Blue circle — large, moderate blur
+  { cx: 0.80, cy: 0.20, r: 0.42, color: [74, 125, 255, 0.28], speedX: 0.022, speedY: 0.030, phaseX: 1.2, phaseY: 4.5, shape: 0, rotSpeed: 0.0, blur: 30 },
+  // Irregular blob — blue, light blur (visible)
+  { cx: 0.30, cy: 0.50, r: 0.35, color: [111, 160, 255, 0.25], speedX: 0.028, speedY: 0.021, phaseX: 3.5, phaseY: 2.0, shape: 2, rotSpeed: 0.010, blur: 18 },
+  // Red circle — medium, heavy blur
+  { cx: 0.55, cy: 0.35, r: 0.32, color: [255, 77, 106, 0.22], speedX: 0.015, speedY: 0.026, phaseX: 5.0, phaseY: 1.0, shape: 0, rotSpeed: 0.0, blur: 40 },
+  // Rounded triangle — red, very light blur (clearly visible)
+  { cx: 0.15, cy: 0.75, r: 0.30, color: [255, 48, 80, 0.20], speedX: 0.024, speedY: 0.018, phaseX: 0.7, phaseY: 3.8, shape: 1, rotSpeed: 0.015, blur: 12 },
+  // Irregular blob — purple, moderate blur
+  { cx: 0.85, cy: 0.55, r: 0.30, color: [144, 96, 221, 0.22], speedX: 0.018, speedY: 0.024, phaseX: 1.8, phaseY: 5.2, shape: 2, rotSpeed: 0.009, blur: 22 },
 ]
 
 const BASE_COLOR = '#0A0515'
-const BLUR_RADIUS = 50
 
 function drawRoundedTriangle(ctx, cx, cy, radius, rotation) {
   const cornerRadius = 0.25
@@ -64,7 +64,6 @@ function drawBlob(ctx, cx, cy, radius, rotation, t) {
   const points = []
   for (let i = 0; i < pointCount; i++) {
     const angle = rotation + (i * 2 * Math.PI / pointCount)
-    // Vary radius per point using sin for organic feel — matches Flutter exactly
     const r = radius * (0.7 + 0.3 * Math.sin(angle * 2.3 + t * 0.5 + i * 1.7))
     points.push({
       x: cx + r * Math.cos(angle),
@@ -111,16 +110,12 @@ export default function AnimatedBackground() {
       const w = canvas.width
       const h = canvas.height
 
-      // Dark base fill — matches Flutter Color(0xFF0A0515)
+      // Dark base fill
       ctx.fillStyle = BASE_COLOR
       ctx.fillRect(0, 0, w, h)
 
-      // Apply blur for all shapes
-      ctx.save()
-      ctx.filter = `blur(${BLUR_RADIUS}px)`
-
+      // Draw each shape with its own blur level
       for (const s of SHAPES) {
-        // Sine/cosine oscillation with ±8% offset — matches Flutter exactly
         const dx = Math.sin(t * s.speedX * Math.PI * 2 + s.phaseX) * 0.08
         const dy = Math.cos(t * s.speedY * Math.PI * 2 + s.phaseY) * 0.08
 
@@ -128,10 +123,14 @@ export default function AnimatedBackground() {
         const cy = (s.cy + dy) * h
         const radius = s.r * w
 
+        ctx.save()
+        ctx.filter = `blur(${s.blur}px)`
+
         // Radial gradient: center color fading to transparent
         const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius)
         const [r, g, b, a] = s.color
         gradient.addColorStop(0, `rgba(${r},${g},${b},${a})`)
+        gradient.addColorStop(0.6, `rgba(${r},${g},${b},${a * 0.5})`)
         gradient.addColorStop(1, `rgba(${r},${g},${b},0)`)
         ctx.fillStyle = gradient
 
@@ -148,9 +147,10 @@ export default function AnimatedBackground() {
           ctx.arc(cx, cy, radius, 0, Math.PI * 2)
           ctx.fill()
         }
+
+        ctx.restore()
       }
 
-      ctx.restore()
       animRef.current = requestAnimationFrame(animate)
     }
 
