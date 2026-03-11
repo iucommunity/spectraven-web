@@ -9,6 +9,7 @@ import {
   Calendar, MapPin, Users, Loader2, Minus, Plus,
   ShoppingBag, X,
 } from 'lucide-react'
+import StripePaymentModal from '../payments/StripePaymentModal'
 import toast from 'react-hot-toast'
 
 export default function BrowseEventPanel({ eventId, onClose }) {
@@ -23,6 +24,7 @@ export default function BrowseEventPanel({ eventId, onClose }) {
   const [selectedTicketIdx, setSelectedTicketIdx] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const [purchasing, setPurchasing] = useState(false)
+  const [paymentData, setPaymentData] = useState(null)
 
   useEffect(() => {
     if (!eventId) return
@@ -30,6 +32,7 @@ export default function BrowseEventPanel({ eventId, onClose }) {
     setShowPurchase(false)
     setQuantity(1)
     setSelectedTicketIdx(0)
+    setPaymentData(null)
 
     const unsub = eventService.onEventSnapshot(eventId, async (e) => {
       setEvent(e)
@@ -50,11 +53,13 @@ export default function BrowseEventPanel({ eventId, onClose }) {
     setPurchasing(true)
     try {
       const docId = `${user.uid}_${Date.now()}`
-      await stripeService.createPaymentIntent(eventId, ticket.price.toString(), quantity, docId)
-      toast.success('Ticket purchased!')
-      setShowPurchase(false)
+      const result = await stripeService.createPaymentIntent(eventId, selectedTicketIdx, quantity, docId)
+      setPaymentData({
+        clientSecret: result.clientSecret,
+        amount: ticket.price * quantity,
+      })
     } catch (err) {
-      toast.error(err.message || 'Purchase failed')
+      toast.error(err.message || 'Failed to start checkout')
     } finally {
       setPurchasing(false)
     }
@@ -257,6 +262,15 @@ export default function BrowseEventPanel({ eventId, onClose }) {
           ) : null}
         </div>
       )}
+
+      {/* Stripe Payment Modal */}
+      <StripePaymentModal
+        isOpen={!!paymentData}
+        onClose={() => setPaymentData(null)}
+        onSuccess={() => { setPaymentData(null); setShowPurchase(false); }}
+        clientSecret={paymentData?.clientSecret}
+        amount={paymentData?.amount}
+      />
     </div>
   )
 }

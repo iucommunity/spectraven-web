@@ -7,6 +7,7 @@ import Avatar from '../../components/ui/Avatar'
 import Modal from '../../components/ui/Modal'
 import { appHelper } from '../../lib/helpers/appHelper'
 import { Calendar, MapPin, Loader2, Minus, Plus } from 'lucide-react'
+import StripePaymentModal from '../../components/payments/StripePaymentModal'
 import toast from 'react-hot-toast'
 
 export default function BrowseEventPage() {
@@ -18,8 +19,10 @@ export default function BrowseEventPage() {
   const [loading, setLoading] = useState(true)
   const [showTicketModal, setShowTicketModal] = useState(false)
   const [selectedTicket, setSelectedTicket] = useState(null)
+  const [selectedTicketIdx, setSelectedTicketIdx] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const [purchasing, setPurchasing] = useState(false)
+  const [paymentData, setPaymentData] = useState(null)
 
   useEffect(() => {
     if (!id) return
@@ -42,11 +45,13 @@ export default function BrowseEventPage() {
     setPurchasing(true)
     try {
       const docId = `${user.uid}_${Date.now()}`
-      await stripeService.createPaymentIntent(id, selectedTicket.price.toString(), quantity, docId)
-      toast.success('Ticket purchased!')
-      setShowTicketModal(false)
+      const result = await stripeService.createPaymentIntent(id, selectedTicketIdx, quantity, docId)
+      setPaymentData({
+        clientSecret: result.clientSecret,
+        amount: selectedTicket.price * quantity,
+      })
     } catch (err) {
-      toast.error(err.message || 'Purchase failed')
+      toast.error(err.message || 'Failed to start checkout')
     } finally {
       setPurchasing(false)
     }
@@ -97,7 +102,7 @@ export default function BrowseEventPage() {
 
       {/* Purchase button */}
       {event.isEditable && event.isPaid && (
-        <button onClick={() => { setSelectedTicket(event.tickets?.[0]); setShowTicketModal(true) }}
+        <button onClick={() => { setSelectedTicket(event.tickets?.[0]); setSelectedTicketIdx(0); setShowTicketModal(true) }}
           className="w-full py-3.5 bg-gradient-to-r from-[#5669FF] to-[#9F03FF] text-white rounded-xl font-medium hover:opacity-90 cursor-pointer text-lg">
           Purchase Tickets
         </button>
@@ -109,11 +114,11 @@ export default function BrowseEventPage() {
       )}
 
       {/* Ticket Purchase Modal */}
-      <Modal isOpen={showTicketModal} onClose={() => setShowTicketModal(false)} title="Purchase Tickets" size="sm">
+      <Modal isOpen={showTicketModal && !paymentData} onClose={() => setShowTicketModal(false)} title="Purchase Tickets" size="sm">
         {event.tickets?.length > 1 && (
           <div className="space-y-2 mb-4">
             {event.tickets.map((t, i) => (
-              <button key={i} onClick={() => setSelectedTicket(t)}
+              <button key={i} onClick={() => { setSelectedTicket(t); setSelectedTicketIdx(i) }}
                 className={`w-full p-3 rounded-lg border text-left cursor-pointer ${
                   selectedTicket === t ? 'border-[#5669FF] bg-primary-light' : 'border-border'
                 }`}>
@@ -148,6 +153,15 @@ export default function BrowseEventPage() {
           {purchasing ? 'Processing...' : 'Purchase'}
         </button>
       </Modal>
+
+      {/* Stripe Payment Modal */}
+      <StripePaymentModal
+        isOpen={!!paymentData}
+        onClose={() => setPaymentData(null)}
+        onSuccess={() => { setPaymentData(null); setShowTicketModal(false) }}
+        clientSecret={paymentData?.clientSecret}
+        amount={paymentData?.amount}
+      />
     </div>
   )
 }

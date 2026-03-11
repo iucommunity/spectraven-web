@@ -7,6 +7,7 @@ import ImageCarousel from '../common/ImageCarousel'
 import Avatar from '../ui/Avatar'
 import Modal from '../ui/Modal'
 import { appHelper } from '../../lib/helpers/appHelper'
+import StripePaymentModal from '../payments/StripePaymentModal'
 import {
   Calendar, MapPin, Loader2, Minus, Plus, ShoppingBag,
   Video, VideoOff, X,
@@ -63,94 +64,113 @@ function PurchaseSheet({ isOpen, onClose, event }) {
   const [selectedIdx, setSelectedIdx] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const [purchasing, setPurchasing] = useState(false)
+  const [paymentData, setPaymentData] = useState(null) // { clientSecret, amount }
 
   if (!event?.tickets?.length) return null
 
   const maxPerUser = event.maxTicketsPerUser || 10
   const ticket = event.tickets[selectedIdx]
 
-  const handlePurchase = async () => {
+  const handleCheckout = async () => {
     if (!ticket || !user) return
     setPurchasing(true)
     try {
       const docId = `${user.uid}_${Date.now()}`
-      await stripeService.createPaymentIntent(event.id, ticket.price.toString(), quantity, docId)
-      toast.success('Ticket purchased successfully!')
-      onClose()
+      const result = await stripeService.createPaymentIntent(event.id, selectedIdx, quantity, docId)
+      setPaymentData({
+        clientSecret: result.clientSecret,
+        amount: ticket.price * quantity,
+      })
     } catch (err) {
-      toast.error(err.message || 'Purchase failed')
+      toast.error(err.message || 'Failed to start checkout')
     } finally {
       setPurchasing(false)
     }
   }
 
+  const handlePaymentSuccess = () => {
+    setPaymentData(null)
+    onClose()
+  }
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Purchase Tickets" size="sm">
-      <div className="space-y-4">
-        {/* Quantity selector */}
-        <div>
-          <label className="block text-[13px] font-medium text-text-secondary mb-2">How many tickets?</label>
-          <div className="flex items-center justify-center gap-4">
-            <button onClick={() => setQuantity(q => Math.max(1, q - 1))}
-              className="w-10 h-10 rounded-full border border-border flex items-center justify-center cursor-pointer hover:bg-surface-tertiary">
-              <Minus size={16} />
-            </button>
-            <span className="text-2xl font-bold w-12 text-center">{quantity}</span>
-            <button onClick={() => setQuantity(q => Math.min(maxPerUser, q + 1))}
-              className="w-10 h-10 rounded-full border border-border flex items-center justify-center cursor-pointer hover:bg-surface-tertiary">
-              <Plus size={16} />
-            </button>
+    <>
+      <Modal isOpen={isOpen && !paymentData} onClose={onClose} title="Purchase Tickets" size="sm">
+        <div className="space-y-4">
+          {/* Quantity selector */}
+          <div>
+            <label className="block text-[13px] font-medium text-text-secondary mb-2">How many tickets?</label>
+            <div className="flex items-center justify-center gap-4">
+              <button onClick={() => setQuantity(q => Math.max(1, q - 1))}
+                className="w-10 h-10 rounded-full border border-border flex items-center justify-center cursor-pointer hover:bg-surface-tertiary">
+                <Minus size={16} />
+              </button>
+              <span className="text-2xl font-bold w-12 text-center">{quantity}</span>
+              <button onClick={() => setQuantity(q => Math.min(maxPerUser, q + 1))}
+                className="w-10 h-10 rounded-full border border-border flex items-center justify-center cursor-pointer hover:bg-surface-tertiary">
+                <Plus size={16} />
+              </button>
+            </div>
           </div>
-        </div>
 
-        {/* Ticket type selection */}
-        <div className="space-y-2">
-          <label className="block text-[13px] font-medium text-text-secondary">Select ticket type</label>
-          {event.tickets.map((t, i) => (
-            <button
-              key={i}
-              onClick={() => setSelectedIdx(i)}
-              className={`w-full p-3 rounded-xl border text-left cursor-pointer transition-all ${
-                selectedIdx === i
-                  ? 'border-[#5669FF] bg-[#5669FF]/5'
-                  : 'border-border hover:border-[#5669FF]/30'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-lg font-bold bg-gradient-to-r from-[#5669FF] to-[#9F03FF] bg-clip-text text-transparent">
-                  ${t.price}
-                </span>
-                <span className="text-xs text-text-muted">{t.quantity} available</span>
-              </div>
-              {t.description && (
-                <p className="text-[13px] text-text-muted mt-1">{t.description}</p>
-              )}
-            </button>
-          ))}
-        </div>
-
-        {/* Total */}
-        {ticket && (
-          <div className="flex justify-between items-center p-3 bg-surface-secondary rounded-xl">
-            <span className="text-sm text-text-secondary">Total</span>
-            <span className="text-xl font-bold text-text-primary">${(ticket.price * quantity).toFixed(2)}</span>
+          {/* Ticket type selection */}
+          <div className="space-y-2">
+            <label className="block text-[13px] font-medium text-text-secondary">Select ticket type</label>
+            {event.tickets.map((t, i) => (
+              <button
+                key={i}
+                onClick={() => setSelectedIdx(i)}
+                className={`w-full p-3 rounded-xl border text-left cursor-pointer transition-all ${
+                  selectedIdx === i
+                    ? 'border-[#5669FF] bg-[#5669FF]/5'
+                    : 'border-border hover:border-[#5669FF]/30'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-lg font-bold bg-gradient-to-r from-[#5669FF] to-[#9F03FF] bg-clip-text text-transparent">
+                    ${t.price}
+                  </span>
+                  <span className="text-xs text-text-muted">{t.quantity} available</span>
+                </div>
+                {t.description && (
+                  <p className="text-[13px] text-text-muted mt-1">{t.description}</p>
+                )}
+              </button>
+            ))}
           </div>
-        )}
 
-        {/* Checkout */}
-        <button
-          onClick={handlePurchase}
-          disabled={purchasing}
-          className="w-full py-3 bg-gradient-to-r from-[#5669FF] to-[#9F03FF] text-white rounded-xl font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-[#5669FF]/20"
-        >
-          {purchasing ? (
-            <><Loader2 size={16} className="animate-spin" /> Processing...</>
-          ) : (
-            <><ShoppingBag size={16} /> Checkout</>
+          {/* Total */}
+          {ticket && (
+            <div className="flex justify-between items-center p-3 bg-surface-secondary rounded-xl">
+              <span className="text-sm text-text-secondary">Total</span>
+              <span className="text-xl font-bold text-text-primary">${(ticket.price * quantity).toFixed(2)}</span>
+            </div>
           )}
-        </button>
-      </div>
-    </Modal>
+
+          {/* Checkout */}
+          <button
+            onClick={handleCheckout}
+            disabled={purchasing}
+            className="w-full py-3 bg-gradient-to-r from-[#5669FF] to-[#9F03FF] text-white rounded-xl font-semibold hover:opacity-90 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-[#5669FF]/20"
+          >
+            {purchasing ? (
+              <><Loader2 size={16} className="animate-spin" /> Processing...</>
+            ) : (
+              <><ShoppingBag size={16} /> Checkout</>
+            )}
+          </button>
+        </div>
+      </Modal>
+
+      {/* Stripe Payment Modal */}
+      <StripePaymentModal
+        isOpen={!!paymentData}
+        onClose={() => setPaymentData(null)}
+        onSuccess={handlePaymentSuccess}
+        clientSecret={paymentData?.clientSecret}
+        amount={paymentData?.amount}
+      />
+    </>
   )
 }
 
