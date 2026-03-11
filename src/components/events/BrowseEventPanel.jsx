@@ -267,7 +267,7 @@ export default function BrowseEventPanel({ eventId, onClose }) {
       <StripePaymentModal
         isOpen={!!paymentData}
         onClose={() => setPaymentData(null)}
-        onSuccess={() => { setPaymentData(null); setShowPurchase(false); }}
+        onSuccess={() => { setPaymentData(null); setShowPurchase(false); window.location.href = '/tickets'; }}
         clientSecret={paymentData?.clientSecret}
         amount={paymentData?.amount}
       />

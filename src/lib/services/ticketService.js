@@ -1,5 +1,6 @@
 import { collection, query, where, orderBy, getDocs, doc, getDoc } from 'firebase/firestore'
-import { db } from '../firebase'
+import { httpsCallable } from 'firebase/functions'
+import { db, functions } from '../firebase'
 import { authService } from './authService'
 
 export const ticketService = {
@@ -31,5 +32,17 @@ export const ticketService = {
     )
     const snap = await getDocs(q)
     return snap.docs.map(d => ({ id: d.id, ...d.data() }))
+  },
+
+  async getTicketQR(ticketId) {
+    const fn = httpsCallable(functions, 'getTicketQR')
+    const result = await fn(ticketId)
+    return result.data
+  },
+
+  async refundTicket(ticketId) {
+    const fn = httpsCallable(functions, 'refundTicket')
+    const result = await fn({ ticketId })
+    return result.data
   },
 }

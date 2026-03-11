@@ -91,6 +91,7 @@ function PurchaseSheet({ isOpen, onClose, event }) {
   const handlePaymentSuccess = () => {
     setPaymentData(null)
     onClose()
+    window.location.href = '/tickets'
   }
 
   return (
