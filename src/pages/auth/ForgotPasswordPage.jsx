@@ -50,7 +50,7 @@ export default function ForgotPasswordPage() {
 
   const updatePw = async (e) => {
     e.preventDefault()
-    if (!appHelper.checkPassword(pw)) return toast.error('Password: 8+ chars, upper, lower, number')
+    if (!pw || pw.length < 6) return toast.error('Password must be at least 6 characters')
     if (pw !== confirm) return toast.error("Passwords don't match")
     setLoading(true)
     try {

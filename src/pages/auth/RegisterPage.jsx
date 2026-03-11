@@ -16,7 +16,7 @@ export default function RegisterPage() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!appHelper.isValidEmail(form.email)) return toast.error('Enter a valid email')
-    if (!appHelper.checkPassword(form.password)) return toast.error('Password: 8+ chars, uppercase, lowercase, number')
+    if (!form.password || form.password.length < 6) return toast.error('Password must be at least 6 characters')
     if (form.password !== form.confirm) return toast.error('Passwords do not match')
     setLoading(true)
     try {
