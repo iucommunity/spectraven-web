@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Calendar, MapPin, Users, Ticket } from 'lucide-react'
 import { appHelper } from '../../lib/helpers/appHelper'
 
@@ -28,7 +27,7 @@ function ImageSlider({ images, name }) {
 
   if (!images || images.length === 0) {
     return (
-      <div className="w-full h-full bg-surface-tertiary flex items-center justify-center text-text-muted text-sm">
+      <div className="w-full h-full bg-surface-tertiary flex items-center justify-center text-text-muted text-xs">
         No Image
       </div>
     )
@@ -46,11 +45,11 @@ function ImageSlider({ images, name }) {
       ))}
       {/* Dots indicator */}
       {images.length > 1 && (
-        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+        <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 flex gap-0.5">
           {images.map((_, i) => (
             <div
               key={i}
-              className={`w-1.5 h-1.5 rounded-full transition-all ${i === current ? 'bg-white w-3' : 'bg-white/50'}`}
+              className={`w-1 h-1 rounded-full transition-all ${i === current ? 'bg-white w-2' : 'bg-white/50'}`}
             />
           ))}
         </div>
@@ -67,9 +66,9 @@ function TicketPrice({ tickets }) {
   const isFree = minPrice === 0 && prices.every(p => p === 0)
 
   return (
-    <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#5669FF]/10 border border-[#5669FF]/20">
-      <Ticket size={12} className="text-[#5669FF]" />
-      <span className="text-[12px] font-bold text-[#5669FF]">
+    <div className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#5669FF]/10 border border-[#5669FF]/20">
+      <Ticket size={9} className="text-[#5669FF]" />
+      <span className="text-[9px] font-bold text-[#5669FF]">
         {isFree ? 'Free' : `$${minPrice.toFixed(0)}${prices.length > 1 ? '+' : ''}`}
       </span>
     </div>
@@ -77,12 +76,12 @@ function TicketPrice({ tickets }) {
 }
 
 /* ─── Attendee Avatars ─── */
-function AttendeeAvatars({ recentAttendees, attendeeCount, avatarSize = 24 }) {
+function AttendeeAvatars({ recentAttendees, attendeeCount, avatarSize = 16 }) {
   if (!attendeeCount || attendeeCount === 0) {
     return (
-      <div className="flex items-center gap-1.5">
-        <Users size={14} className="text-text-muted shrink-0" />
-        <span className="text-[13px] text-text-muted">No attendees yet</span>
+      <div className="flex items-center gap-1">
+        <Users size={10} className="text-text-muted shrink-0" />
+        <span className="text-[9px] text-text-muted">No attendees yet</span>
       </div>
     )
   }
@@ -94,7 +93,7 @@ function AttendeeAvatars({ recentAttendees, attendeeCount, avatarSize = 24 }) {
     : 0
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-1.5">
       {displayAttendees.length > 0 && (
         <div className="relative" style={{ width: totalWidth, height: avatarSize }}>
           {displayAttendees.map((attendee, index) => (
@@ -126,9 +125,9 @@ function AttendeeAvatars({ recentAttendees, attendeeCount, avatarSize = 24 }) {
           ))}
         </div>
       )}
-      <div className="flex items-center gap-1">
-        {displayAttendees.length === 0 && <Users size={14} className="text-text-muted shrink-0" />}
-        <span className="text-[13px] text-text-secondary font-medium">
+      <div className="flex items-center gap-0.5">
+        {displayAttendees.length === 0 && <Users size={10} className="text-text-muted shrink-0" />}
+        <span className="text-[9px] text-text-secondary font-medium">
           {attendeeCount} attending
         </span>
       </div>
@@ -136,14 +135,12 @@ function AttendeeAvatars({ recentAttendees, attendeeCount, avatarSize = 24 }) {
   )
 }
 
-/* ─── Event Card ─── */
-export default function EventCard({ event, onClick, browsable = false }) {
-  const navigate = useNavigate()
+/* ─── Event Card (0.73x compact) ─── */
+export default function EventCard({ event, onClick, selected = false }) {
   const images = event.imageUrls || []
 
   const handleClick = () => {
     if (onClick) return onClick(event)
-    navigate(browsable ? `/events/browse/${event.id}` : `/events/${event.id}`)
   }
 
   const startDate = event.start instanceof Date ? event.start : event.start ? new Date(event.start) : null
@@ -154,54 +151,55 @@ export default function EventCard({ event, onClick, browsable = false }) {
 
   return (
     <div onClick={handleClick}
-      className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border overflow-hidden cursor-pointer group hover:shadow-lg hover:shadow-primary/10 transition-all duration-200">
-      {/* Image area — 4:3 aspect ratio with auto-sliding images */}
-      <div className="relative aspect-[4/3] overflow-hidden rounded-t-2xl">
+      className={`bg-surface/80 backdrop-blur-md rounded-xl border overflow-hidden cursor-pointer group hover:shadow-lg hover:shadow-primary/10 transition-all duration-200 ${
+        selected ? 'border-[#5669FF] ring-1 ring-[#5669FF]/30' : 'border-border'
+      }`}>
+      {/* Image area — 4:3 aspect ratio */}
+      <div className="relative aspect-[4/3] overflow-hidden rounded-t-xl">
         <ImageSlider images={images} name={event.name} />
 
         {/* Category badge — top left */}
         {event.category && (
-          <div className={`absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full ${badge.bg} border ${badge.border} backdrop-blur-sm`}>
-            <span className={`text-[11px] font-semibold ${badge.text}`}>{event.category}</span>
+          <div className={`absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full ${badge.bg} border ${badge.border} backdrop-blur-sm`}>
+            <span className={`text-[8px] font-semibold ${badge.text}`}>{event.category}</span>
           </div>
         )}
 
         {/* Date badge — bottom right */}
         {startDate && (
-          <div className="absolute bottom-2.5 right-2.5 bg-black/50 backdrop-blur-sm rounded-lg px-2.5 py-1.5 text-center">
-            <p className="text-white text-[20px] font-bold leading-none">{day}</p>
-            <p className="text-[11px] font-bold leading-none bg-gradient-to-r from-[#5669FF] to-[#9F03FF] bg-clip-text text-transparent mt-0.5">{month}</p>
+          <div className="absolute bottom-1.5 right-1.5 bg-black/50 backdrop-blur-sm rounded-md px-1.5 py-1 text-center">
+            <p className="text-white text-[14px] font-bold leading-none">{day}</p>
+            <p className="text-[8px] font-bold leading-none bg-gradient-to-r from-[#5669FF] to-[#9F03FF] bg-clip-text text-transparent mt-0.5">{month}</p>
           </div>
         )}
       </div>
 
       {/* Content */}
-      <div className="p-3">
-        <h3 className="font-semibold text-[15px] text-text-primary line-clamp-1 mb-1.5">{event.name}</h3>
+      <div className="p-2">
+        <h3 className="font-semibold text-[11px] text-text-primary line-clamp-1 mb-1">{event.name}</h3>
 
         {/* Date/Time row */}
-        <div className="flex items-center gap-1.5 mb-1">
-          <Calendar size={13} className="text-text-muted shrink-0" />
-          <span className="text-[12px] text-text-muted line-clamp-1">
+        <div className="flex items-center gap-1 mb-0.5">
+          <Calendar size={9} className="text-text-muted shrink-0" />
+          <span className="text-[9px] text-text-muted line-clamp-1">
             {startDate ? appHelper.formatDateTime(startDate) : 'No date set'}
-            {event.end ? ` — ${appHelper.formatTime(event.end)}` : ''}
           </span>
         </div>
 
         {/* Venue row */}
-        <div className="flex items-center gap-1.5">
-          <MapPin size={13} className="text-text-muted shrink-0" />
-          <span className="text-[12px] text-text-muted line-clamp-1">
+        <div className="flex items-center gap-1">
+          <MapPin size={9} className="text-text-muted shrink-0" />
+          <span className="text-[9px] text-text-muted line-clamp-1">
             {event.venueTitle || event.fullAddress || 'Not Set'}
           </span>
         </div>
 
         {/* Attendee avatars + ticket price */}
-        <div className="flex items-center justify-between mt-2">
+        <div className="flex items-center justify-between mt-1.5">
           <AttendeeAvatars
             recentAttendees={event.recentAttendees}
             attendeeCount={event.attendeeCount}
-            avatarSize={22}
+            avatarSize={16}
           />
           <TicketPrice tickets={event.tickets} />
         </div>
