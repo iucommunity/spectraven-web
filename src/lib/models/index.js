@@ -91,22 +91,55 @@ export class GuestModel {
 export class VideoPost {
   constructor(data = {}, id = '') {
     this.id = id || ''
-    this.userId = data.user_id || ''
-    this.videoUrl = data.video_url || ''
-    this.thumbnailUrl = data.thumbnail_url || ''
     this.description = data.description || ''
+    this.eventId = data.event_id || ''
+    this.playbackId = data.playback_id || ''
+    this.videoStatus = data.video_status || ''
+    this.whoCanSee = data.who_can_see || 'everyone'
+    this.assetId = data.asset_id || ''
+    this.allowComments = data.allow_comments ?? true
+    this.allowedUsers = data.allowed_users || []
+    this.totalLikes = data.total_likes || 0
+    this.totalComments = data.total_comments || 0
+    this.isLive = data.is_live || false
+    this.livePlaybackId = data.live_playback_id || ''
+    this.score = data.score || 0
+    this.thumbUrl = data.thumb_url || ''
+    this.user = data.user || {}
     this.createdAt = data.created_at?.seconds
       ? new Date(data.created_at.seconds * 1000)
-      : new Date()
+      : data.created_at instanceof Date ? data.created_at : new Date()
   }
 
-  toMap() {
-    return {
-      user_id: this.userId,
-      video_url: this.videoUrl,
-      thumbnail_url: this.thumbnailUrl,
-      description: this.description,
+  get streamUrl() {
+    if (this.isLive && this.livePlaybackId) {
+      return `https://stream.mux.com/${this.livePlaybackId}.m3u8`
     }
+    if (this.playbackId) {
+      return `https://stream.mux.com/${this.playbackId}.m3u8`
+    }
+    return ''
+  }
+
+  get thumbnailUrl() {
+    if (this.thumbUrl) return this.thumbUrl
+    if (this.playbackId) {
+      return `https://image.mux.com/${this.playbackId}/thumbnail.png?time=1`
+    }
+    return ''
+  }
+
+  get userName() {
+    const u = this.user
+    return [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Unknown'
+  }
+
+  get userAvatarUrl() {
+    return this.user.avatar_url || ''
+  }
+
+  get userId() {
+    return this.user?.id || ''
   }
 
   static fromFirestore(doc) {
