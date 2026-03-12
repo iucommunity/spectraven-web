@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { collection, query, orderBy, onSnapshot } from 'firebase/firestore'
+import { collection, query, where, orderBy, onSnapshot } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
 import { ticketService } from '../../lib/services'
 import { useAuth } from '../../contexts/AuthContext'
@@ -20,7 +20,7 @@ export default function TicketsPage() {
   useEffect(() => {
     if (!user) return
     const ref = collection(db, 'users', user.uid, 'tickets')
-    const q = query(ref, orderBy('created_at', 'desc'))
+    const q = query(ref, where('user_id', '==', user.uid), orderBy('created_at', 'desc'))
     const unsub = onSnapshot(q, (snap) => {
       setTickets(snap.docs.map(d => ({ id: d.id, ...d.data() })))
       setLoading(false)
