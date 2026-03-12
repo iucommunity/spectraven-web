@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { ticketService } from '../../lib/services'
+import { useAuth } from '../../contexts/AuthContext'
 import { appHelper } from '../../lib/helpers/appHelper'
 import { QRCodeSVG } from 'qrcode.react'
 import {
@@ -9,19 +10,25 @@ import {
 import toast from 'react-hot-toast'
 
 export default function TicketsPage() {
+  const { user, loading: authLoading } = useAuth()
   const [tickets, setTickets] = useState([])
   const [loading, setLoading] = useState(true)
   const [selectedTicket, setSelectedTicket] = useState(null)
 
   const loadTickets = useCallback(() => {
+    if (!user) return
     setLoading(true)
     ticketService.getMyTickets()
       .then(setTickets)
       .catch(() => {})
       .finally(() => setLoading(false))
-  }, [])
+  }, [user])
 
-  useEffect(() => { loadTickets() }, [loadTickets])
+  useEffect(() => {
+    if (authLoading) return
+    if (!user) { setLoading(false); return }
+    loadTickets()
+  }, [authLoading, user, loadTickets])
 
   return (
     <div>
