@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
-import { eventService, userService, stripeService } from '../../lib/services'
+import { eventService, userService, stripeService, ticketService } from '../../lib/services'
 import { AttendeeAvatars } from './EventCard'
 import ImageCarousel from '../common/ImageCarousel'
 import Avatar from '../ui/Avatar'
@@ -65,22 +65,30 @@ function PurchaseSheet({ isOpen, onClose, event }) {
   const [selectedIdx, setSelectedIdx] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const [purchasing, setPurchasing] = useState(false)
-  const [paymentData, setPaymentData] = useState(null) // { clientSecret, amount }
+  const [paymentData, setPaymentData] = useState(null) // { clientSecret, amount, docId }
 
   if (!event?.tickets?.length) return null
 
   const maxPerUser = event.maxTicketsPerUser || 10
   const ticket = event.tickets[selectedIdx]
 
+  // Matches Flutter flow: createPaymentIntent → reserveTicket → show payment UI
   const handleCheckout = async () => {
     if (!ticket || !user) return
     setPurchasing(true)
     try {
       const docId = `${user.uid}_${Date.now()}`
+
+      // Step 1: Create PaymentIntent
       const result = await stripeService.createPaymentIntent(event.id, selectedIdx, quantity, docId)
+
+      // Step 2: Reserve tickets on blockchain (must happen BEFORE payment)
+      await ticketService.reserveTicket(event.id, selectedIdx, quantity)
+
       setPaymentData({
         clientSecret: result.clientSecret,
         amount: ticket.price * quantity,
+        docId,
       })
     } catch (err) {
       toast.error(err.message || 'Failed to start checkout')
@@ -89,10 +97,46 @@ function PurchaseSheet({ isOpen, onClose, event }) {
     }
   }
 
-  const handlePaymentSuccess = () => {
+  // Release blockchain reservation when payment is cancelled/closed
+  const handlePaymentClose = async () => {
+    try {
+      await ticketService.releaseReservedTicket(event.id)
+    } catch { /* ignore */ }
+    setPaymentData(null)
+  }
+
+  // After successful payment, wait for ticket to appear in Firestore (matches Flutter's 30s timeout)
+  const handlePaymentSuccess = async () => {
+    const docId = paymentData?.docId
     setPaymentData(null)
     onClose()
-    toast.success('Payment successful! Redirecting to your tickets...')
+
+    toast.success('Payment successful! Your ticket is being created...')
+
+    if (docId && user) {
+      try {
+        // Wait for webhook to create the ticket document (up to 30s)
+        const { doc: firestoreDoc, onSnapshot: onSnap } = await import('firebase/firestore')
+        await new Promise((resolve, reject) => {
+          const ticketRef = firestoreDoc(db, 'users', user.uid, 'tickets', docId)
+          const timeout = setTimeout(() => {
+            unsub()
+            reject(new Error('timeout'))
+          }, 30000)
+          const unsub = onSnap(ticketRef, (snap) => {
+            if (snap.exists()) {
+              clearTimeout(timeout)
+              unsub()
+              resolve()
+            }
+          })
+        })
+        toast.success('Ticket purchased successfully!')
+      } catch {
+        toast('Your ticket will appear shortly.', { icon: '⏳' })
+      }
+    }
+
     navigate('/tickets')
   }
 
@@ -168,7 +212,7 @@ function PurchaseSheet({ isOpen, onClose, event }) {
       {/* Stripe Payment Modal */}
       <StripePaymentModal
         isOpen={!!paymentData}
-        onClose={() => setPaymentData(null)}
+        onClose={handlePaymentClose}
         onSuccess={handlePaymentSuccess}
         clientSecret={paymentData?.clientSecret}
         amount={paymentData?.amount}

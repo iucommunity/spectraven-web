@@ -45,4 +45,14 @@ export const ticketService = {
     const result = await fn({ ticketId })
     return result.data
   },
+
+  async reserveTicket(eventId, ticketId, quantity) {
+    const fn = httpsCallable(functions, 'reserveTicket')
+    await fn({ eventId, ticketId, quantity })
+  },
+
+  async releaseReservedTicket(eventId) {
+    const fn = httpsCallable(functions, 'releaseReservedTicket')
+    await fn({ eventId })
+  },
 }
