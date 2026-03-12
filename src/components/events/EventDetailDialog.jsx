@@ -61,6 +61,7 @@ function AttendeesSheet({ isOpen, onClose, eventId }) {
 /* ─── Purchase Tickets Sheet ─── */
 function PurchaseSheet({ isOpen, onClose, event }) {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [selectedIdx, setSelectedIdx] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const [purchasing, setPurchasing] = useState(false)
@@ -91,7 +92,8 @@ function PurchaseSheet({ isOpen, onClose, event }) {
   const handlePaymentSuccess = () => {
     setPaymentData(null)
     onClose()
-    window.location.href = '/tickets'
+    toast.success('Payment successful! Redirecting to your tickets...')
+    navigate('/tickets')
   }
 
   return (

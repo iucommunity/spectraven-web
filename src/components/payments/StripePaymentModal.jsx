@@ -77,7 +77,7 @@ export default function StripePaymentModal({ isOpen, onClose, onSuccess, clientS
     if (!stripe || !elements) return
     setPaying(true)
     try {
-      const { error } = await stripe.confirmPayment({
+      const { error, paymentIntent } = await stripe.confirmPayment({
         elements,
         confirmParams: {
           return_url: window.location.origin + '/tickets',
@@ -87,9 +87,13 @@ export default function StripePaymentModal({ isOpen, onClose, onSuccess, clientS
 
       if (error) {
         toast.error(error.message || 'Payment failed')
-      } else {
-        toast.success('Payment successful!')
+      } else if (paymentIntent && paymentIntent.status === 'succeeded') {
         onSuccess?.()
+      } else if (paymentIntent && paymentIntent.status === 'processing') {
+        toast.success('Payment is processing. Your ticket will appear shortly.')
+        onSuccess?.()
+      } else {
+        toast.error('Payment was not completed. Please try again.')
       }
     } catch (err) {
       toast.error(err.message || 'Payment failed')
