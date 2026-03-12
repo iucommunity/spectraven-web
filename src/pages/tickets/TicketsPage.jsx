@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { collection, query, orderBy, onSnapshot } from 'firebase/firestore'
+import { db } from '../../lib/firebase'
 import { ticketService } from '../../lib/services'
 import { useAuth } from '../../contexts/AuthContext'
 import { appHelper } from '../../lib/helpers/appHelper'
@@ -10,25 +12,24 @@ import {
 import toast from 'react-hot-toast'
 
 export default function TicketsPage() {
-  const { user, loading: authLoading } = useAuth()
+  const { user } = useAuth()
   const [tickets, setTickets] = useState([])
   const [loading, setLoading] = useState(true)
   const [selectedTicket, setSelectedTicket] = useState(null)
 
-  const loadTickets = useCallback(() => {
-    if (!user) return
-    setLoading(true)
-    ticketService.getMyTickets()
-      .then(setTickets)
-      .catch(() => {})
-      .finally(() => setLoading(false))
-  }, [user])
-
   useEffect(() => {
-    if (authLoading) return
-    if (!user) { setLoading(false); return }
-    loadTickets()
-  }, [authLoading, user, loadTickets])
+    if (!user) return
+    const ref = collection(db, 'users', user.uid, 'tickets')
+    const q = query(ref, orderBy('created_at', 'desc'))
+    const unsub = onSnapshot(q, (snap) => {
+      setTickets(snap.docs.map(d => ({ id: d.id, ...d.data() })))
+      setLoading(false)
+    }, (err) => {
+      console.error('Tickets fetch error:', err)
+      setLoading(false)
+    })
+    return unsub
+  }, [user])
 
   return (
     <div>
@@ -55,7 +56,6 @@ export default function TicketsPage() {
           onClose={() => setSelectedTicket(null)}
           onRefunded={() => {
             setSelectedTicket(null)
-            loadTickets()
           }}
         />
       )}
