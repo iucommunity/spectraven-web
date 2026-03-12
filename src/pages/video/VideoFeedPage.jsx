@@ -4,7 +4,10 @@ import { videoService } from '../../lib/services'
 import { useAuth } from '../../contexts/AuthContext'
 import { appHelper } from '../../lib/helpers/appHelper'
 import Avatar from '../../components/ui/Avatar'
-import { Play, Heart, MessageCircle, Upload, Loader2, Video } from 'lucide-react'
+import {
+  Heart, MessageCircle, Upload, Loader2, Video,
+  MapPin, Play, Pause,
+} from 'lucide-react'
 
 export default function VideoFeedPage() {
   const navigate = useNavigate()
@@ -13,8 +16,6 @@ export default function VideoFeedPage() {
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [playingId, setPlayingId] = useState(null)
-  const videoRefs = useRef({})
 
   useEffect(() => {
     setLoading(true)
@@ -47,23 +48,6 @@ export default function VideoFeedPage() {
     return () => unsub?.()
   }, [tab, user])
 
-  const togglePlay = (postId) => {
-    const vid = videoRefs.current[postId]
-    if (!vid) return
-    if (playingId === postId) {
-      vid.pause()
-      setPlayingId(null)
-    } else {
-      if (playingId && videoRefs.current[playingId]) videoRefs.current[playingId].pause()
-      vid.play()
-      setPlayingId(postId)
-    }
-  }
-
-  const handleLike = async (postId) => {
-    try { await videoService.likeVideo(postId) } catch { /* ignore */ }
-  }
-
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -74,17 +58,23 @@ export default function VideoFeedPage() {
         </button>
       </div>
 
+      {/* Tabs */}
       <div className="flex gap-1 bg-surface-tertiary rounded-xl p-1 mb-6 w-fit">
-        {['trending', 'following', 'my'].map(t => (
-          <button key={t} onClick={() => setTab(t)}
-            className={`px-5 py-2.5 rounded-lg text-sm font-medium transition-all cursor-pointer capitalize ${
-              tab === t
+        {[
+          { key: 'trending', label: 'Trending' },
+          { key: 'following', label: 'Following' },
+          { key: 'my', label: 'My Videos' },
+        ].map(t => (
+          <button key={t.key} onClick={() => setTab(t.key)}
+            className={`px-5 py-2.5 rounded-lg text-sm font-medium transition-all cursor-pointer ${
+              tab === t.key
                 ? 'bg-[#5669FF] text-white shadow-md shadow-[#5669FF]/25'
                 : 'text-text-secondary hover:text-text-primary'
-            }`}>{t === 'my' ? 'My Videos' : t}</button>
+            }`}>{t.label}</button>
         ))}
       </div>
 
+      {/* Content */}
       {loading ? (
         <div className="flex justify-center py-20">
           <Loader2 className="animate-spin text-[#5669FF]" size={32} />
@@ -97,16 +87,9 @@ export default function VideoFeedPage() {
           <p className="text-base">No videos yet</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="space-y-3">
           {posts.map(post => (
-            <VideoCard
-              key={post.id}
-              post={post}
-              playing={playingId === post.id}
-              onTogglePlay={() => togglePlay(post.id)}
-              onLike={() => handleLike(post.id)}
-              videoRef={el => videoRefs.current[post.id] = el}
-            />
+            <VideoListCard key={post.id} post={post} />
           ))}
         </div>
       )}
@@ -114,61 +97,135 @@ export default function VideoFeedPage() {
   )
 }
 
-/* ─── Video Card ─── */
-function VideoCard({ post, playing, onTogglePlay, onLike, videoRef }) {
+/* ─── YouTube-style horizontal video card ─── */
+function VideoListCard({ post }) {
+  const videoRef = useRef(null)
+  const [hovering, setHovering] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  const hoverTimer = useRef(null)
+
+  const handleMouseEnter = () => {
+    setHovering(true)
+    // Start playing after a brief delay (like YouTube)
+    hoverTimer.current = setTimeout(() => {
+      if (videoRef.current) {
+        videoRef.current.currentTime = 0
+        videoRef.current.play().then(() => setPlaying(true)).catch(() => {})
+      }
+    }, 400)
+  }
+
+  const handleMouseLeave = () => {
+    setHovering(false)
+    setPlaying(false)
+    clearTimeout(hoverTimer.current)
+    if (videoRef.current) {
+      videoRef.current.pause()
+      videoRef.current.currentTime = 0
+    }
+  }
+
+  const formatCount = (n) => {
+    if (!n) return '0'
+    if (n >= 1000000) return `${(n / 1000000).toFixed(1)}M`
+    if (n >= 1000) return `${(n / 1000).toFixed(1)}K`
+    return String(n)
+  }
+
   return (
-    <div className="bg-surface/80 backdrop-blur-md rounded-xl border border-border overflow-hidden">
-      {/* Video / Thumbnail */}
-      <div className="relative aspect-[9/16] max-h-80 bg-black cursor-pointer" onClick={onTogglePlay}>
-        {!playing && post.thumbnailUrl && (
-          <img src={post.thumbnailUrl} alt="" className="w-full h-full object-cover" />
+    <div className="bg-surface/80 backdrop-blur-md rounded-xl border border-border overflow-hidden hover:border-[#5669FF]/30 transition-all flex">
+      {/* Left: Video thumbnail / preview */}
+      <div
+        className="relative shrink-0 w-[280px] sm:w-[320px] lg:w-[360px] bg-black cursor-pointer overflow-hidden"
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        {/* Thumbnail image — hidden when playing */}
+        {post.thumbnailUrl && !playing && (
+          <img
+            src={post.thumbnailUrl}
+            alt=""
+            className="w-full h-full object-cover"
+          />
         )}
+
+        {/* Video element — loads on hover, auto-plays */}
         <video
           ref={videoRef}
           src={post.streamUrl}
-          className={`w-full h-full object-cover ${!playing ? 'hidden' : ''}`}
+          className={`w-full h-full object-cover ${!playing ? 'opacity-0 absolute inset-0' : ''}`}
           loop
+          muted
           playsInline
         />
-        {!playing && (
+
+        {/* Play icon overlay when not hovering */}
+        {!hovering && !playing && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-12 h-12 bg-black/40 backdrop-blur rounded-full flex items-center justify-center">
-              <Play size={24} className="text-white ml-1" />
+            <div className="w-11 h-11 bg-black/50 backdrop-blur-sm rounded-full flex items-center justify-center">
+              <Play size={20} className="text-white ml-0.5" />
             </div>
           </div>
         )}
+
         {/* Live badge */}
         {post.isLive && (
-          <div className="absolute top-3 left-3 px-2.5 py-1 bg-red-500 rounded-md text-[11px] font-bold text-white uppercase">
+          <div className="absolute top-2 left-2 px-2 py-0.5 bg-red-500 rounded text-[10px] font-bold text-white uppercase tracking-wider">
             Live
+          </div>
+        )}
+
+        {/* Duration / aspect indicator for portrait videos */}
+        {hovering && playing && (
+          <div className="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/60 rounded text-[10px] text-white/80">
+            <Pause size={10} className="inline" /> Preview
           </div>
         )}
       </div>
 
-      {/* Info */}
-      <div className="p-3">
+      {/* Right: Video info */}
+      <div className="flex-1 p-4 flex flex-col min-w-0">
         {/* User row */}
-        <div className="flex items-center gap-2 mb-2">
+        <div className="flex items-center gap-2.5 mb-2.5">
           <Avatar name={post.userName} src={post.userAvatarUrl} size="sm" />
-          <span className="text-sm font-medium text-text-primary truncate">{post.userName}</span>
-        </div>
-
-        {post.description && (
-          <p className="text-sm text-text-secondary line-clamp-2 mb-2">{post.description}</p>
-        )}
-
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-text-muted">
-            {post.createdAt ? appHelper.formatRelativeTime(post.createdAt) : ''}
-          </span>
-          <div className="flex items-center gap-3">
-            <button onClick={onLike} className="flex items-center gap-1 text-text-secondary hover:text-red-500 cursor-pointer text-xs">
-              <Heart size={14} /> {post.totalLikes || ''}
-            </button>
-            <span className="flex items-center gap-1 text-text-secondary text-xs">
-              <MessageCircle size={14} /> {post.totalComments || ''}
+          <div className="min-w-0">
+            <span className="text-sm font-semibold text-text-primary truncate block">
+              {post.userName}
+            </span>
+            <span className="text-[12px] text-text-muted">
+              {post.createdAt ? appHelper.formatRelativeTime(post.createdAt) : ''}
             </span>
           </div>
+        </div>
+
+        {/* Description */}
+        {post.description && (
+          <p className="text-[13px] text-text-secondary line-clamp-3 mb-3 leading-relaxed">
+            {post.description}
+          </p>
+        )}
+
+        {/* Bottom row: stats + event badge */}
+        <div className="mt-auto flex items-center gap-4 flex-wrap">
+          {/* Likes */}
+          <div className="flex items-center gap-1.5 text-text-secondary text-[13px]">
+            <Heart size={14} />
+            <span>{formatCount(post.totalLikes)}</span>
+          </div>
+
+          {/* Comments */}
+          <div className="flex items-center gap-1.5 text-text-secondary text-[13px]">
+            <MessageCircle size={14} />
+            <span>{formatCount(post.totalComments)}</span>
+          </div>
+
+          {/* Event attached badge */}
+          {post.eventId && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#5669FF]/10 text-[#5669FF] text-[12px] font-medium">
+              <MapPin size={12} />
+              Event
+            </span>
+          )}
         </div>
       </div>
     </div>
