@@ -82,7 +82,12 @@ export class Message {
 
 export class Reaction {
   constructor(data = {}) {
-    this.emoji = data.emoji || ''
-    this.userIds = data.userIds || []
+    // Flutter uses 'reactions' (array of emoji strings) + 'reactedUserIds'
+    this.reactions = data.reactions || []
+    this.reactedUserIds = data.reactedUserIds || []
+  }
+
+  toJson() {
+    return { reactions: this.reactions, reactedUserIds: this.reactedUserIds }
   }
 }

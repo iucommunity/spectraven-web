@@ -4,8 +4,7 @@ import { videoService, eventService } from '../../lib/services'
 import { useAuth } from '../../contexts/AuthContext'
 import { Film, Loader2, X, CalendarDays, ChevronDown } from 'lucide-react'
 import toast from 'react-hot-toast'
-
-const CHUNK_SIZE = 1024 * 1024 // 1 MB
+import * as UpChunk from '@mux/upchunk'
 
 export default function UploadVideoPage() {
   const navigate = useNavigate()
@@ -58,51 +57,28 @@ export default function UploadVideoPage() {
     u('eventId', '')
   }
 
-  // Chunked upload to Mux
-  const uploadToMux = async (uploadUrl, file) => {
-    const fileSize = file.size
-    const totalChunks = Math.ceil(fileSize / CHUNK_SIZE)
-    let chunkIndex = 0
+  // Chunked upload to Mux using official UpChunk SDK (handles CORS properly)
+  const uploadToMux = (uploadUrl, file) => {
+    return new Promise((resolve, reject) => {
+      const upload = UpChunk.createUpload({
+        endpoint: uploadUrl,
+        file,
+        chunkSize: 1024, // 1024 KB = 1 MB
+        maxFileSize: 0, // no limit
+      })
 
-    while (chunkIndex < totalChunks) {
-      const start = chunkIndex * CHUNK_SIZE
-      const end = Math.min(start + CHUNK_SIZE, fileSize)
-      const chunk = file.slice(start, end)
+      upload.on('progress', (detail) => {
+        setProgress(Math.round(detail.detail))
+      })
 
-      let attempts = 0
-      const maxAttempts = 5
+      upload.on('success', () => {
+        resolve()
+      })
 
-      while (attempts < maxAttempts) {
-        try {
-          const response = await fetch(uploadUrl, {
-            method: 'PUT',
-            headers: {
-              'Content-Range': `bytes ${start}-${end - 1}/${fileSize}`,
-              'Content-Length': String(end - start),
-            },
-            body: chunk,
-          })
-
-          const status = response.status
-          if ([200, 201, 202, 204, 308].includes(status)) {
-            break // chunk uploaded successfully
-          } else if ([408, 502, 503, 504].includes(status)) {
-            attempts++
-            if (attempts >= maxAttempts) throw new Error('Upload failed after retries')
-            await new Promise(r => setTimeout(r, 1000))
-          } else {
-            throw new Error(`Upload failed with status ${status}`)
-          }
-        } catch (err) {
-          attempts++
-          if (attempts >= maxAttempts) throw err
-          await new Promise(r => setTimeout(r, 1000))
-        }
-      }
-
-      chunkIndex++
-      setProgress(Math.round((chunkIndex / totalChunks) * 100))
-    }
+      upload.on('error', (detail) => {
+        reject(new Error(detail.detail.message || 'Upload failed'))
+      })
+    })
   }
 
   const handleSubmit = async (e) => {

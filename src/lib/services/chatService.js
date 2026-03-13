@@ -116,11 +116,11 @@ export const chatService = {
     })
   },
 
-  // Update reaction on a message
-  async updateReaction(roomId, messageId, reaction) {
+  // Update reaction on a message (matching Flutter's Reaction model)
+  async updateReaction(roomId, messageId, reactions, reactedUserIds) {
     await updateDoc(
       doc(db, 'chatrooms', roomId, 'messages', messageId),
-      { reaction: { emoji: reaction.emoji, userIds: reaction.userIds } }
+      { reaction: { reactions, reactedUserIds } }
     )
   },
 
