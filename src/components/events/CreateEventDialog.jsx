@@ -146,42 +146,26 @@ export default function CreateEventDialog({ isOpen, onClose }) {
   const onConnectWallet = async () => {
     setConnectingWallet(true)
     try {
-      const { createAppKit } = await import('@reown/appkit')
-      const { EthersAdapter } = await import('@reown/appkit-adapter-ethers')
-
-      const appKit = createAppKit({
-        adapters: [new EthersAdapter()],
-        projectId: ENV.APPKIT_PROJECT_ID,
-        metadata: {
-          name: 'Spectraven',
-          description: 'Event Platform',
-          url: window.location.origin,
-          icons: [],
-        },
-      })
-
-      await appKit.open()
-
-      appKit.subscribeState(async (state) => {
-        if (state.selectedNetworkId && state.address) {
-          const { doc, updateDoc } = await import('firebase/firestore')
-          const { db } = await import('../../lib/firebase')
-          const { authService } = await import('../../lib/services')
-          const uid = authService.me?.uid
-          if (uid) {
-            await updateDoc(doc(db, 'users', uid), {
-              wallet_address: state.address,
-            })
-            await refreshUser()
-            setSupportUSDC(true)
-            toast.success('Wallet connected!')
-          }
-          setConnectingWallet(false)
-        }
-      })
+      const { reownHelper } = await import('../../lib/helpers/reownHelper')
+      const address = await reownHelper.connectWallet()
+      const { doc, updateDoc } = await import('firebase/firestore')
+      const { db } = await import('../../lib/firebase')
+      const { authService } = await import('../../lib/services')
+      const uid = authService.me?.uid
+      if (uid && address) {
+        await updateDoc(doc(db, 'users', uid), {
+          wallet_address: address,
+        })
+        await refreshUser()
+        setSupportUSDC(true)
+        toast.success('Wallet connected!')
+      }
     } catch (err) {
-      console.error('Wallet connection error:', err)
-      toast.error('Failed to connect wallet')
+      if (err.message !== 'cancelled') {
+        console.error('Wallet connection error:', err)
+        toast.error('Failed to connect wallet')
+      }
+    } finally {
       setConnectingWallet(false)
     }
   }

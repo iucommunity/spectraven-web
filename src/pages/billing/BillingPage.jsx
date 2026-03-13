@@ -1,14 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
-import { stripeService, ticketService } from '../../lib/services'
-import { ENV } from '../../lib/constants'
+import { stripeService, ticketService, authService } from '../../lib/services'
 import { appHelper } from '../../lib/helpers/appHelper'
+import { reownHelper } from '../../lib/helpers/reownHelper'
 import { doc, updateDoc } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
-import { authService } from '../../lib/services'
 import {
-  Wallet, CreditCard, DollarSign, ExternalLink, Loader2,
+  Wallet, CreditCard, Loader2,
   AlertCircle, CheckCircle2, X,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -81,38 +80,32 @@ export default function BillingPage() {
   const onConnectWallet = async () => {
     setConnectingWallet(true)
     try {
-      const { createAppKit } = await import('@reown/appkit')
-      const { EthersAdapter } = await import('@reown/appkit-adapter-ethers')
-
-      const appKit = createAppKit({
-        adapters: [new EthersAdapter()],
-        projectId: ENV.APPKIT_PROJECT_ID,
-        metadata: {
-          name: 'Spectraven',
-          description: 'Event Platform',
-          url: window.location.origin,
-          icons: [],
-        },
-      })
-
-      await appKit.open()
-
-      appKit.subscribeState(async (state) => {
-        if (state.selectedNetworkId && state.address) {
-          const uid = authService.me?.uid || user?.uid
-          if (uid) {
-            await updateDoc(doc(db, 'users', uid), {
-              wallet_address: state.address,
-            })
-            await refreshUser()
-            toast.success('Wallet connected!')
-          }
-          setConnectingWallet(false)
-        }
-      })
+      const address = await reownHelper.connectWallet()
+      const uid = authService.me?.uid || user?.uid
+      if (uid && address) {
+        await updateDoc(doc(db, 'users', uid), {
+          wallet_address: address,
+        })
+        await refreshUser()
+        toast.success('Wallet connected!')
+      }
     } catch (err) {
-      console.error('Wallet connection error:', err)
-      toast.error('Failed to connect wallet')
+      if (err.message !== 'cancelled') {
+        console.error('Wallet connection error:', err)
+        toast.error('Failed to connect wallet')
+      }
+    } finally {
+      setConnectingWallet(false)
+    }
+  }
+
+  const onManageAccount = async () => {
+    setConnectingWallet(true)
+    try {
+      await reownHelper.openAccount()
+    } catch (err) {
+      console.error('Account error:', err)
+    } finally {
       setConnectingWallet(false)
     }
   }
@@ -242,7 +235,7 @@ export default function BillingPage() {
           {userDetail?.walletAddress && (
             <>
               <div className="border-t border-border my-3" />
-              <button onClick={onConnectWallet} disabled={connectingWallet}
+              <button onClick={onManageAccount} disabled={connectingWallet}
                 className="w-full text-center text-sm text-[#5669FF] hover:underline cursor-pointer disabled:opacity-50">
                 {connectingWallet ? 'Opening wallet...' : 'Manage Account'}
               </button>
