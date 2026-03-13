@@ -83,16 +83,19 @@ export const vendorService = {
 
   // ── Booking Queries ──
 
-  onVendorBookingsSnapshot(uid, callback) {
+  onVendorBookingsSnapshot(uid, callback, onError) {
+    // Use same query pattern as Flutter: filter by status + orderBy created_at
+    // This uses the existing composite index (vendor_id + status + created_at)
     const q = query(
       collection(db, 'bookings'),
       where('vendor_id', '==', uid),
+      where('status', 'in', ['pending', 'confirmed', 'completed']),
       orderBy('created_at', 'desc'),
       limit(50)
     )
     return onSnapshot(q, (snap) => {
       callback(snap.docs.map(d => BookingModel.fromFirestore(d)))
-    })
+    }, onError)
   },
 
   onCustomerBookingsSnapshot(uid, callback) {

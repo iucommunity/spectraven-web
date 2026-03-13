@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import {
-  collection, query, where, orderBy, limit,
+  collection, query, where, orderBy, limit, doc, getDoc,
   getCountFromServer, getAggregateFromServer, getDocs,
   average, sum,
 } from 'firebase/firestore'
@@ -67,10 +67,12 @@ export default function MyProfilePage() {
           eventsThisMonth: monthSnap.data().count || 0,
         })
 
-        // ── Recent Events (top 5, ordered by start desc — all user events, not just public) ──
+        // ── Recent Events (matching Flutter's browse_profile_page query) ──
         const recentQ = query(
           eventsRef,
           where('user_id', '==', userDetail.id),
+          where('visibility', '==', 'public'),
+          where('status', 'in', ['editable', 'finished']),
           orderBy('start', 'desc'),
           limit(5),
         )
@@ -87,7 +89,7 @@ export default function MyProfilePage() {
           }
         }))
 
-        // ── Vendor Services (if user is vendor) ──
+        // ── Vendor Services (if user is vendor — matching Flutter's browse_profile_page) ──
         if (userDetail.isVendor) {
           const servicesSnap = await getDocs(
             query(collection(db, 'users', userDetail.id, 'services'), orderBy('created_at', 'desc'))
@@ -101,9 +103,10 @@ export default function MyProfilePage() {
               : listingType === 'catering' ? 'caterings'
               : listingType === 'decoration' ? 'decorations'
               : 'venues'
-            const listingDoc = await getDocs(query(collection(db, collName), where('__name__', '==', listingId)))
-            if (!listingDoc.empty) {
-              const listing = listingDoc.docs[0].data()
+            // Fetch listing by doc ID directly (like Flutter), not with where('__name__')
+            const listingSnap = await getDoc(doc(db, collName, listingId))
+            if (listingSnap.exists()) {
+              const listing = listingSnap.data()
               services.push({
                 ...listing,
                 listing_type: listingType,

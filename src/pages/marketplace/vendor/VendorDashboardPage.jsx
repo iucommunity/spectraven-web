@@ -42,6 +42,9 @@ export default function VendorDashboardPage() {
     const unsub = vendorService.onVendorBookingsSnapshot(uid, (b) => {
       setBookings(b)
       setLoading(false)
+    }, (err) => {
+      console.error('Vendor bookings error:', err)
+      setLoading(false)
     })
     return unsub
   }, [user])
