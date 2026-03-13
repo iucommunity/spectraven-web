@@ -14,7 +14,7 @@ export const videoService = {
       allowComments,
       whoCanSee,
       allowedUsers: allowedUsers || [],
-      eventId: eventId || null,
+      eventId: eventId || '',
       isLive: isLive || false,
     })
     return result.data

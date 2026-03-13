@@ -64,7 +64,6 @@ export default function UploadVideoPage() {
         endpoint: uploadUrl,
         file,
         chunkSize: 1024, // 1024 KB = 1 MB
-        maxFileSize: 0, // no limit
       })
 
       upload.on('progress', (detail) => {
