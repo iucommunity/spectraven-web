@@ -31,6 +31,10 @@ import CateringListPage from './pages/marketplace/CateringListPage'
 import CateringDetailPage from './pages/marketplace/CateringDetailPage'
 import DecorationListPage from './pages/marketplace/DecorationListPage'
 import DecorationDetailPage from './pages/marketplace/DecorationDetailPage'
+import BookingRequestPage from './pages/marketplace/BookingRequestPage'
+import BookingDetailPage from './pages/marketplace/BookingDetailPage'
+import VendorRegistrationPage from './pages/marketplace/vendor/VendorRegistrationPage'
+import VendorDashboardPage from './pages/marketplace/vendor/VendorDashboardPage'
 
 // Chat
 import ChatPage from './pages/chat/ChatPage'
@@ -81,6 +85,9 @@ export default function App() {
         <Route path="/marketplace/caterings/:id" element={<CateringDetailPage />} />
         <Route path="/marketplace/decorations" element={<DecorationListPage />} />
         <Route path="/marketplace/decorations/:id" element={<DecorationDetailPage />} />
+        <Route path="/marketplace/booking/:type/:id" element={<BookingRequestPage />} />
+        <Route path="/marketplace/vendor/register" element={<VendorRegistrationPage />} />
+        <Route path="/marketplace/vendor/dashboard" element={<VendorDashboardPage />} />
         <Route path="/chat" element={<ChatPage />} />
         <Route path="/chat/:roomId" element={<ChatPage />} />
         <Route path="/videos" element={<VideoFeedPage />} />
@@ -89,6 +96,7 @@ export default function App() {
         <Route path="/invitations" element={<InvitationsPage />} />
         <Route path="/tickets" element={<TicketsPage />} />
         <Route path="/booking" element={<BookingPage />} />
+        <Route path="/booking/:id" element={<BookingDetailPage />} />
         <Route path="/billing" element={<BillingPage />} />
         <Route path="/transactions" element={<TransactionHistoryPage />} />
         <Route path="/notifications" element={<NotificationsPage />} />

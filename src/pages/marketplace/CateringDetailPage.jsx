@@ -54,10 +54,16 @@ export default function CateringDetailPage() {
           </div>
         )}
       </div>
-      <button onClick={() => setShowEventModal(true)}
-        className="w-full py-3.5 bg-gradient-to-r from-[#5669FF] to-[#9F03FF] text-white rounded-xl font-medium hover:opacity-90 cursor-pointer text-lg">
-        Set As Event Catering
-      </button>
+      <div className="flex gap-3">
+        <button onClick={() => setShowEventModal(true)}
+          className="flex-1 py-3.5 bg-gradient-to-r from-[#5669FF] to-[#9F03FF] text-white rounded-xl font-medium hover:opacity-90 cursor-pointer">
+          Set As Event Catering
+        </button>
+        <button onClick={() => navigate(`/marketplace/booking/catering/${id}`)}
+          className="flex-1 py-3.5 border-2 border-[#5669FF] text-[#5669FF] rounded-xl font-medium hover:bg-[#5669FF]/5 cursor-pointer">
+          Book Now
+        </button>
+      </div>
       <EventSelectModal isOpen={showEventModal} onClose={() => setShowEventModal(false)} onSelect={handleSelect} />
     </div>
   )

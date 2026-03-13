@@ -1,105 +1,106 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { eventService } from '../../lib/services'
-import { Calendar, MapPin, Building2, UtensilsCrossed, Palette, Loader2 } from 'lucide-react'
+import { useAuth } from '../../contexts/AuthContext'
+import { vendorService } from '../../lib/services'
 import { appHelper } from '../../lib/helpers/appHelper'
+import {
+  Calendar, Loader2, ArrowRight, CreditCard,
+  Building2, UtensilsCrossed, Palette, Clock,
+} from 'lucide-react'
+
+const STATUS_COLORS = {
+  pending: 'bg-yellow-500/10 text-yellow-600',
+  confirmed: 'bg-green-500/10 text-green-600',
+  completed: 'bg-[#5669FF]/10 text-[#5669FF]',
+  cancelled: 'bg-red-500/10 text-red-600',
+}
+
+const TYPE_ICONS = {
+  venue: Building2,
+  catering: UtensilsCrossed,
+  decoration: Palette,
+}
+
+const TYPE_COLORS = {
+  venue: '#5669FF',
+  catering: '#E91E8C',
+  decoration: '#9F03FF',
+}
 
 export default function BookingPage() {
   const navigate = useNavigate()
-  const [events, setEvents] = useState([])
+  const { user } = useAuth()
+  const [bookings, setBookings] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const unsub = eventService.onMyEventsSnapshot('editable', (evts) => {
-      // Only show events that have at least one vendor booked
-      const withBookings = evts.filter(e => e.venueId || e.cateringId || e.decorationId)
-      setEvents(withBookings)
+    if (!user) return
+    const unsub = vendorService.onCustomerBookingsSnapshot(user.uid, (b) => {
+      setBookings(b)
       setLoading(false)
     })
     return unsub
-  }, [])
+  }, [user])
 
   return (
     <div>
-      <p className="text-text-secondary mb-6">View vendor bookings for your events</p>
+      <h1 className="text-2xl font-bold mb-2">My Bookings</h1>
+      <p className="text-text-secondary text-sm mb-6">View and manage your vendor bookings</p>
 
       {loading ? (
         <div className="flex justify-center py-20">
           <Loader2 className="animate-spin text-[#5669FF]" size={32} />
         </div>
-      ) : events.length === 0 ? (
+      ) : bookings.length === 0 ? (
         <div className="text-center py-20">
+          <Clock size={48} className="mx-auto text-text-muted mb-4" />
           <p className="text-text-secondary mb-4">No bookings yet</p>
-          <button
-            onClick={() => navigate('/marketplace')}
-            className="px-6 py-2.5 bg-[#5669FF] text-white rounded-xl font-medium hover:bg-primary-hover cursor-pointer"
-          >
+          <button onClick={() => navigate('/marketplace')}
+            className="px-6 py-2.5 bg-[#5669FF] text-white rounded-xl font-medium hover:opacity-90 cursor-pointer">
             Browse Marketplace
           </button>
         </div>
       ) : (
-        <div className="space-y-4">
-          {events.map(event => (
-            <div key={event.id} className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-5">
-              <div className="flex items-center gap-4 mb-4">
-                {event.imageUrls?.[0] ? (
-                  <img src={event.imageUrls[0]} alt={event.name} className="w-16 h-16 rounded-xl object-cover" />
-                ) : (
-                  <div className="w-16 h-16 rounded-xl bg-surface-tertiary flex items-center justify-center">
-                    <Calendar size={20} className="text-text-muted" />
-                  </div>
-                )}
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-[15px] text-text-primary line-clamp-1">{event.name}</h3>
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <Calendar size={12} className="text-[#5669FF] shrink-0" />
-                    <span className="text-[12px] text-text-secondary">{appHelper.formatDateTime(event.start)}</span>
-                  </div>
-                </div>
-                <button
-                  onClick={() => navigate(`/events/${event.id}`)}
-                  className="text-[12px] font-semibold text-[#5669FF] hover:underline cursor-pointer"
-                >
-                  View Event
-                </button>
-              </div>
+        <div className="space-y-3">
+          {bookings.map(b => {
+            const Icon = TYPE_ICONS[b.listingType] || Building2
+            const color = TYPE_COLORS[b.listingType] || '#5669FF'
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {/* Venue */}
-                <div className={`rounded-xl p-3 border ${event.venueId ? 'border-[#5669FF]/20 bg-[#5669FF]/5' : 'border-border bg-surface-tertiary'}`}>
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <Building2 size={14} className={event.venueId ? 'text-[#5669FF]' : 'text-text-muted'} />
-                    <span className="text-[11px] font-semibold text-text-secondary">Venue</span>
+            return (
+              <div key={b.id}
+                onClick={() => navigate(`/booking/${b.id}`)}
+                className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-4 cursor-pointer hover:border-[#5669FF]/30 transition-all">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+                    style={{ backgroundColor: `${color}15` }}>
+                    <Icon size={22} style={{ color }} />
                   </div>
-                  <p className="text-[13px] font-medium text-text-primary line-clamp-1">
-                    {event.venueTitle || (event.venueId ? 'Booked' : 'Not set')}
-                  </p>
-                </div>
-
-                {/* Catering */}
-                <div className={`rounded-xl p-3 border ${event.cateringId ? 'border-[#E91E8C]/20 bg-[#E91E8C]/5' : 'border-border bg-surface-tertiary'}`}>
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <UtensilsCrossed size={14} className={event.cateringId ? 'text-[#E91E8C]' : 'text-text-muted'} />
-                    <span className="text-[11px] font-semibold text-text-secondary">Catering</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-semibold truncate">{b.listingTitle}</h3>
+                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold capitalize shrink-0 ml-2 ${STATUS_COLORS[b.status]}`}>
+                        {b.status}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3 mt-1">
+                      {b.eventDate && (
+                        <span className="text-xs text-text-muted flex items-center gap-1">
+                          <Calendar size={11} /> {appHelper.formatDate(b.eventDate)}
+                        </span>
+                      )}
+                      <span className="text-xs font-semibold" style={{ color }}>${b.price.toFixed(2)}</span>
+                    </div>
+                    {b.status === 'confirmed' && (
+                      <div className="flex items-center gap-1 mt-1.5 text-xs text-green-600 font-medium">
+                        <CreditCard size={12} /> Payment required
+                      </div>
+                    )}
                   </div>
-                  <p className="text-[13px] font-medium text-text-primary line-clamp-1">
-                    {event.cateringId ? 'Booked' : 'Not set'}
-                  </p>
-                </div>
-
-                {/* Decoration */}
-                <div className={`rounded-xl p-3 border ${event.decorationId ? 'border-[#9F03FF]/20 bg-[#9F03FF]/5' : 'border-border bg-surface-tertiary'}`}>
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <Palette size={14} className={event.decorationId ? 'text-[#9F03FF]' : 'text-text-muted'} />
-                    <span className="text-[11px] font-semibold text-text-secondary">Decoration</span>
-                  </div>
-                  <p className="text-[13px] font-medium text-text-primary line-clamp-1">
-                    {event.decorationId ? 'Booked' : 'Not set'}
-                  </p>
+                  <ArrowRight size={16} className="text-text-muted shrink-0" />
                 </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>

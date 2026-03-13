@@ -1,19 +1,55 @@
 import { useNavigate } from 'react-router-dom'
-import { Building2, UtensilsCrossed, Palette, ArrowRight } from 'lucide-react'
+import { useAuth } from '../../contexts/AuthContext'
+import {
+  Building2, UtensilsCrossed, Palette, ArrowRight,
+  ShieldCheck, LayoutDashboard, ClipboardList,
+} from 'lucide-react'
 
 const categories = [
-  { key: 'venues', label: 'Venues', desc: 'Find the perfect venue for your event. Browse locations, prices, and reviews.', icon: Building2, color: '#5669FF' },
-  { key: 'caterings', label: 'Catering', desc: 'Browse catering services and menus. Compare packages and pricing.', icon: UtensilsCrossed, color: '#E91E8C' },
-  { key: 'decorations', label: 'Decorations', desc: 'Explore decoration packages and themes for any occasion.', icon: Palette, color: '#9F03FF' },
+  { key: 'venues', label: 'Venues', desc: 'Browse our curated list of venues for your events.', icon: Building2, color: '#5669FF' },
+  { key: 'caterings', label: 'Catering', desc: 'Discover a wide range of catering services for any occasion.', icon: UtensilsCrossed, color: '#E91E8C' },
+  { key: 'decorations', label: 'Decorations', desc: 'Explore creative and elegant decoration options.', icon: Palette, color: '#9F03FF' },
 ]
 
 export default function MarketplacePage() {
   const navigate = useNavigate()
+  const { userDetail } = useAuth()
+  const isVendor = userDetail?.isVendor
 
   return (
     <div>
-      <p className="text-text-secondary mb-8">Find vendors and services for your events</p>
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold">Marketplace</h1>
+          <p className="text-text-secondary text-sm mt-1">Find vendors and services for your events</p>
+        </div>
+        {isVendor ? (
+          <button onClick={() => navigate('/marketplace/vendor/dashboard')}
+            className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#5669FF] to-[#9F03FF] text-white rounded-lg font-medium hover:opacity-90 cursor-pointer text-sm">
+            <LayoutDashboard size={16} /> View Your Service
+          </button>
+        ) : (
+          <button onClick={() => navigate('/marketplace/vendor/register')}
+            className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-[#5669FF] to-[#9F03FF] text-white rounded-lg font-medium hover:opacity-90 cursor-pointer text-sm">
+            <ShieldCheck size={16} /> Verify as Vendor
+          </button>
+        )}
+      </div>
 
+      {/* My Bookings quick link */}
+      <div onClick={() => navigate('/booking')}
+        className="bg-surface/80 backdrop-blur-md rounded-2xl border border-border p-4 mb-6 flex items-center gap-4 cursor-pointer hover:border-[#5669FF]/30 transition-all">
+        <div className="w-11 h-11 rounded-xl bg-[#5669FF]/10 flex items-center justify-center">
+          <ClipboardList size={20} className="text-[#5669FF]" />
+        </div>
+        <div className="flex-1">
+          <h3 className="font-semibold text-sm">My Bookings</h3>
+          <p className="text-xs text-text-muted">View and manage your vendor bookings</p>
+        </div>
+        <ArrowRight size={18} className="text-text-muted" />
+      </div>
+
+      {/* Categories */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {categories.map(c => (
           <div key={c.key} onClick={() => navigate(`/marketplace/${c.key}`)}
