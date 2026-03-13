@@ -50,9 +50,12 @@ export default function ChatPage() {
     setSending(true)
     const other = selectedRoom.getOtherUser(user.uid)
     try {
-      const msg = new Message(
-        '', content.trim(), user.uid, messageType, null, new Date()
-      )
+      const msg = new Message({
+        message: content.trim(),
+        sentBy: user.uid,
+        message_type: messageType,
+        created_at: new Date(),
+      })
       await chatService.addMessage(selectedRoom.id, other.id, msg)
       setText('')
     } catch { /* ignore */ }

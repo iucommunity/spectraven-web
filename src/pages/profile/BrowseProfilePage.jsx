@@ -29,11 +29,11 @@ export default function BrowseProfilePage() {
         setProfile(u)
 
         const eventsRef = collection(db, 'events')
-        const pubQ = query(eventsRef, where('user_id', '==', userId), where('visibility', '==', 'public'), orderBy('start', 'desc'), limit(5))
+        const pubQ = query(eventsRef, where('user_id', '==', userId), where('visibility', '==', 'public'), where('status', 'in', ['editable', 'finished']), orderBy('start', 'desc'), limit(5))
         const pubSnap = await getDocs(pubQ)
         setEvents(pubSnap.docs.map(d => ({ id: d.id, ...d.data(), start: d.data().start?.toDate?.() || new Date(d.data().start?.seconds * 1000) })))
 
-        const countQ = query(eventsRef, where('user_id', '==', userId), where('visibility', '==', 'public'))
+        const countQ = query(eventsRef, where('user_id', '==', userId), where('visibility', '==', 'public'), where('status', 'in', ['editable', 'finished']))
         const countSnap = await getCountFromServer(countQ)
         setStats(s => ({ ...s, eventCount: countSnap.data().count }))
 

@@ -49,12 +49,16 @@ export class Message {
     this.id = id || data.id || ''
     this.message = data.message || ''
     this.sentBy = data.sentBy || ''
-    this.messageType = data.messageType || MESSAGE_TYPES.TEXT
+    // Flutter stores as 'message_type', support both for compatibility
+    this.messageType = data.message_type || data.messageType || MESSAGE_TYPES.TEXT
     this.reaction = data.reaction ? new Reaction(data.reaction) : null
 
-    const ts = data.createdAt
+    // Flutter stores as 'created_at', support both for compatibility
+    const ts = data.created_at || data.createdAt
     if (ts?.seconds) {
       this.createdAt = new Date(ts.seconds * 1000)
+    } else if (ts?.toDate) {
+      this.createdAt = ts.toDate()
     } else if (ts instanceof Date) {
       this.createdAt = ts
     } else {
@@ -66,8 +70,8 @@ export class Message {
     return {
       message: this.message,
       sentBy: this.sentBy,
-      messageType: this.messageType,
-      createdAt: this.createdAt,
+      message_type: this.messageType,
+      created_at: this.createdAt,
     }
   }
 

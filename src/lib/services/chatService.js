@@ -26,7 +26,7 @@ export const chatService = {
   onMessagesSnapshot(roomId, callback) {
     const q = query(
       collection(db, 'chatrooms', roomId, 'messages'),
-      orderBy('createdAt', 'asc')
+      orderBy('created_at', 'asc')
     )
     return onSnapshot(q, (snap) => {
       callback(snap.docs.map(d => Message.fromFirestore(d)))
@@ -67,13 +67,13 @@ export const chatService = {
         })
       }
 
-      // Add message to subcollection
+      // Add message to subcollection (field names match Flutter's Message.toJson())
       const msgRef = doc(collection(db, 'chatrooms', roomId, 'messages'))
       transaction.set(msgRef, {
         message: message.message,
         sentBy: uid,
-        messageType: message.messageType,
-        createdAt: serverTimestamp(),
+        message_type: message.messageType,
+        created_at: serverTimestamp(),
       })
 
       // Increment global unread count for contact
@@ -129,26 +129,29 @@ export const chatService = {
     const uid = authService.me?.uid
     if (!uid) return null
 
-    // Check if room exists
-    const users = [uid, contactId].sort()
-    const roomId = users.join('_')
-
+    // Find existing room using array-contains (works regardless of array order)
     const q = query(
       collection(db, 'chatrooms'),
-      where('users', '==', users)
+      where('users', 'array-contains', uid)
     )
     const snap = await getDocs(q)
+    const existing = snap.docs.find(d => {
+      const users = d.data().users || []
+      return users.includes(contactId)
+    })
 
-    if (snap.docs.length > 0) {
-      return ChatRoom.fromFirestore(snap.docs[0])
+    if (existing) {
+      return ChatRoom.fromFirestore(existing)
     }
 
-    // Create new room
+    // Create new room (matching Flutter cloud function pattern)
     const meDetail = authService.meDetail
     const { userService } = await import('./userService')
     const contact = await userService.getUserById(contactId)
 
-    await setDoc(doc(db, 'chatrooms', roomId), {
+    const roomRef = doc(collection(db, 'chatrooms'))
+    const users = [uid, contactId]
+    await setDoc(roomRef, {
       users,
       users_info: [
         {
@@ -166,7 +169,7 @@ export const chatService = {
           unread_count: 0,
         },
       ],
-      last_message: null,
+      last_message: { created_at: serverTimestamp() },
     })
 
     return new ChatRoom({
@@ -175,7 +178,7 @@ export const chatService = {
         { id: uid, first_name: meDetail?.firstName, last_name: meDetail?.lastName, avatar_url: meDetail?.avatarUrl, unread_count: 0 },
         { id: contactId, first_name: contact?.firstName, last_name: contact?.lastName, avatar_url: contact?.avatarUrl, unread_count: 0 },
       ],
-    }, roomId)
+    }, roomRef.id)
   },
 
   // Listen to global unread count
