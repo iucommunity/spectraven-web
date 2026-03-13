@@ -136,12 +136,7 @@ export default function VendorRegistrationPage() {
     setLoading(true)
     try {
       // Upload images
-      const imageUrls = []
-      for (const file of images) {
-        const path = `vendors/${user.uid}/${Date.now()}_${file.name}`
-        const url = await storageService.uploadFile(file, path)
-        imageUrls.push(url)
-      }
+      const imageUrls = await storageService.uploadImages(images, `vendors/${user.uid}`)
 
       // Create listing
       await vendorService.createVendorListing({
