@@ -89,7 +89,7 @@ export default function VideoFeedPage() {
       ) : (
         <div className="space-y-3">
           {posts.map(post => (
-            <VideoListCard key={post.id} post={post} />
+            <VideoListCard key={post.id} post={post} onClick={() => navigate(`/videos/${post.id}`)} />
           ))}
         </div>
       )}
@@ -98,7 +98,7 @@ export default function VideoFeedPage() {
 }
 
 /* ─── YouTube-style horizontal video card ─── */
-function VideoListCard({ post }) {
+function VideoListCard({ post, onClick }) {
   const videoRef = useRef(null)
   const [hovering, setHovering] = useState(false)
   const [playing, setPlaying] = useState(false)
@@ -133,7 +133,7 @@ function VideoListCard({ post }) {
   }
 
   return (
-    <div className="bg-surface/80 backdrop-blur-md rounded-xl border border-border overflow-hidden hover:border-[#5669FF]/30 transition-all flex">
+    <div className="bg-surface/80 backdrop-blur-md rounded-xl border border-border overflow-hidden hover:border-[#5669FF]/30 transition-all flex cursor-pointer" onClick={onClick}>
       {/* Left: Video thumbnail / preview */}
       <div
         className="relative shrink-0 w-[280px] sm:w-[320px] lg:w-[360px] bg-black cursor-pointer overflow-hidden"

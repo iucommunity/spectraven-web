@@ -38,6 +38,7 @@ import ChatPage from './pages/chat/ChatPage'
 // Video
 import VideoFeedPage from './pages/video/VideoFeedPage'
 import UploadVideoPage from './pages/video/UploadVideoPage'
+import VideoViewerPage from './pages/video/VideoViewerPage'
 
 // Booking
 import BookingPage from './pages/booking/BookingPage'
@@ -84,6 +85,7 @@ export default function App() {
         <Route path="/chat/:roomId" element={<ChatPage />} />
         <Route path="/videos" element={<VideoFeedPage />} />
         <Route path="/videos/upload" element={<UploadVideoPage />} />
+        <Route path="/videos/:id" element={<VideoViewerPage />} />
         <Route path="/invitations" element={<InvitationsPage />} />
         <Route path="/tickets" element={<TicketsPage />} />
         <Route path="/booking" element={<BookingPage />} />
